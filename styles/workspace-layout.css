@@ -1,0 +1,58 @@
+/* Single source of truth for the Draw It 3D workspace geometry. */
+.model-editor {
+  height: min(790px, calc(100vh - 145px));
+  min-height: 550px;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) 230px;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid #cfd9e2;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.model-center {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  background: #eef2f5;
+}
+.model-center > .vector-toolbar,
+.model-center > #model3dStatus {
+  flex: 0 0 42px;
+  min-height: 42px;
+  box-sizing: border-box;
+}
+.model-work-canvas {
+  position: relative;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #f8fbfe;
+}
+.model-work-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+@media (max-width: 900px) {
+  .model-editor {
+    height: auto;
+    min-height: 760px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(420px, 1fr) auto;
+  }
+  .model-library,
+  .model-properties {
+    max-height: 260px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .model-work-canvas { min-height: 420px; }
+}

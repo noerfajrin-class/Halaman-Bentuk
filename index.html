@@ -86,6 +86,14 @@
     .net-card p { flex:1; margin:0 0 14px; color:var(--muted); font-size:11px; }
     .net-card .button { min-height:32px; }
     .numbered-note { margin:0 0 18px; color:#6e8194; font-size:12px; }
+    .fold-modal .modal-card { width:min(900px,100%); }
+    .fold-stage { height:min(58vh,510px); min-height:310px; display:grid; place-items:center; overflow:hidden; border:1px solid #dce5ec; border-radius:9px; background:radial-gradient(ellipse at center,#f5f9fc,#fff 72%); }
+    #foldSvg { width:100%; height:100%; }
+    .fold-face { stroke:#fff; stroke-width:2; stroke-linejoin:round; transition:fill .25s; }
+    .fold-number { font:700 18px ui-sans-serif,system-ui,sans-serif; fill:#263445; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+    .fold-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:9px; margin-top:13px; }
+    .fold-controls input { width:min(300px,40vw); accent-color:#438fd4; }
+    .fold-status { min-width:118px; color:#708196; font-size:12px; text-align:center; }
     #drawingCanvas { width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; }
     .hint { color:#8392a2; }
     .toast { position:fixed; left:50%; bottom:24px; z-index:20; padding:10px 15px; transform:translate(-50%,12px); border-radius:7px; color:#fff; background:#35485b; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.2s; font-size:12px; }
@@ -219,7 +227,7 @@
 
       <section id="netsView" class="hidden">
         <div class="page-heading">
-          <div><p class="page-kicker">Belajar bentuk ruang</p><h1>Contoh jaring bernomor</h1><p class="subheading">Pilih kategori dan bentuk. Simulator menampilkan nomor pada bidang; gunakan mode “One by one” untuk melipat bidang mengikuti urutannya.</p></div>
+          <div><p class="page-kicker">Belajar bentuk ruang</p><h1>Jaring dan lipatan</h1><p class="subheading">Pilih bentuk untuk melihat jaring bernomor, lalu lipat bidang satu per satu langsung di sini.</p></div>
         </div>
         <div class="category-tabs" role="tablist" aria-label="Kategori bangun ruang">
           <button class="category-tab active" role="tab" aria-selected="true" data-category="platonic">Platonic</button>
@@ -228,17 +236,23 @@
           <button class="category-tab" role="tab" aria-selected="false" data-category="pyramids">Pyramids</button>
         </div>
         <div class="example-grid">
-          <article class="net-card" data-example="platonic"><h2>Tetrahedron</h2><p>4 bidang segitiga bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/tetrahedron/" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
-          <article class="net-card" data-example="platonic"><h2>Cube</h2><p>6 bidang persegi bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/cube/#cube/0001020312/0" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
-          <article class="net-card" data-example="platonic"><h2>Octahedron</h2><p>8 bidang segitiga bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/octahedron/" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
-          <article class="net-card" data-example="cuboid"><h2>Balok 3 × 2 × 1</h2><p>6 bidang persegi panjang bernomor mengikuti jaring referensi.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/cube/#cuboid-3x2x1/000420122021103313351/0" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
-          <article class="net-card" data-example="prisms"><h2>Prisma segitiga</h2><p>3 sisi tegak dan 2 bidang segitiga bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/triangular-prism/" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
-          <article class="net-card" data-example="prisms"><h2>Prisma segiempat</h2><p>Bidang sisi dan dua alas bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/square-prism/" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
-          <article class="net-card" data-example="pyramids"><h2>Limas segitiga</h2><p>4 bidang segitiga bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/triangular-pyramid/" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
-          <article class="net-card" data-example="pyramids"><h2>Limas segiempat</h2><p>1 alas persegi dan 4 sisi segitiga bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/square-pyramid/" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
+          <article class="net-card" data-example="platonic"><h2>Tetrahedron</h2><p>4 bidang segitiga bernomor.</p><button class="button primary" data-model="tetra">Lihat jaring & lipat</button></article>
+          <article class="net-card" data-example="platonic"><h2>Cube</h2><p>6 bidang persegi bernomor.</p><button class="button primary" data-model="cube">Lihat jaring & lipat</button></article>
+          <article class="net-card" data-example="platonic"><h2>Octahedron</h2><p>8 bidang segitiga bernomor.</p><button class="button primary" data-model="octa">Lihat jaring & lipat</button></article>
+          <article class="net-card" data-example="cuboid"><h2>Balok 3 × 2 × 1</h2><p>6 bidang persegi panjang bernomor.</p><button class="button primary" data-model="cuboid">Lihat jaring & lipat</button></article>
+          <article class="net-card" data-example="prisms"><h2>Prisma segitiga</h2><p>3 sisi tegak dan 2 bidang segitiga bernomor.</p><button class="button primary" data-model="triPrism">Lihat jaring & lipat</button></article>
+          <article class="net-card" data-example="prisms"><h2>Prisma segiempat</h2><p>Bidang sisi dan dua alas bernomor.</p><button class="button primary" data-model="squarePrism">Lihat jaring & lipat</button></article>
+          <article class="net-card" data-example="pyramids"><h2>Limas segitiga</h2><p>4 bidang segitiga bernomor.</p><button class="button primary" data-model="triPyramid">Lihat jaring & lipat</button></article>
+          <article class="net-card" data-example="pyramids"><h2>Limas segiempat</h2><p>1 alas persegi dan 4 sisi segitiga bernomor.</p><button class="button primary" data-model="squarePyramid">Lihat jaring & lipat</button></article>
         </div>
       </section>
     </main>
+  </div>
+  <div class="modal fold-modal" id="foldModal" role="dialog" aria-modal="true" aria-labelledby="foldTitle">
+    <div class="modal-card"><div class="modal-head"><h2 id="foldTitle">Jaring bernomor</h2><button class="close-button" id="closeFold" aria-label="Tutup">×</button></div>
+      <div class="fold-stage"><svg id="foldSvg" viewBox="0 0 600 420" role="img" aria-label="Animasi lipatan bidang bernomor"></svg></div>
+      <div class="fold-controls"><button class="button" id="foldReset">Ulangi</button><button class="button primary" id="foldPlay">▶ Lipat</button><button class="button" id="foldNext">Bidang berikutnya →</button><input id="foldRange" type="range" min="0" max="6" value="0" aria-label="Langkah lipatan"><span class="fold-status" id="foldStatus">Jaring terbuka</span></div>
+    </div>
   </div>
   <footer>© 2026 Menjadi 3D · Belajar, mencoba, berkarya. · Made by Noer Fajrin</footer>
 
@@ -314,6 +328,61 @@
       document.querySelectorAll('[data-example]').forEach(card => card.classList.toggle('hidden', card.dataset.example !== button.dataset.category));
     }));
     document.querySelector('[data-category="platonic"]').click();
+
+    const foldModal = document.getElementById('foldModal');
+    const foldSvg = document.getElementById('foldSvg');
+    const foldRange = document.getElementById('foldRange');
+    const foldStatus = document.getElementById('foldStatus');
+    const sq = (x,y,w=72,h=w) => [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+    const tri = (a,b,c) => [a,b,c];
+    const shapes = {
+      cube:{title:'Kubus · 6 bidang',faces:[sq(264,174),sq(264,102),sq(336,174),sq(192,174),sq(264,246),sq(264,318)],closed:[[[264,170],[336,170],[316,206],[264,206]],[[264,170],[336,170],[316,134],[264,134]],[[336,170],[336,242],[316,206],[316,134]],[[264,242],[336,242],[316,206],[264,206]],[[264,170],[264,242],[228,222],[228,186]],[[336,170],[336,242],[372,222],[372,186]]]},
+      cuboid:{title:'Balok 3 × 2 × 1 · 6 bidang',faces:[sq(264,174,90,54),sq(264,120,90,54),sq(354,174,90,54),sq(174,174,90,54),sq(264,228,90,54),sq(264,282,90,54)],closed:[[[255,174],[345,174],[326,205],[274,205]],[[255,174],[345,174],[326,143],[274,143]],[[345,174],[345,228],[326,205],[326,143]],[[255,228],[345,228],[326,205],[274,205]],[[255,174],[255,228],[226,214],[226,188]],[[345,174],[345,228],[374,214],[374,188]]]},
+      tetra:{title:'Tetrahedron · 4 bidang',faces:[tri([264,210],[336,210],[300,148]),tri([264,210],[228,272],[300,272]),tri([336,210],[372,272],[300,272]),tri([228,272],[372,272],[300,334])],closed:[tri([264,214],[336,214],[300,150]),tri([264,214],[336,214],[300,278]),tri([336,214],[300,278],[372,278]),tri([264,214],[300,278],[228,278])]},
+      octa:{title:'Octahedron · 8 bidang',faces:[tri([264,210],[300,148],[336,210]),tri([264,210],[336,210],[300,272]),tri([192,210],[264,210],[228,272]),tri([192,210],[228,148],[264,210]),tri([336,210],[408,210],[372,272]),tri([336,210],[372,148],[408,210]),tri([228,272],[300,272],[264,334]),tri([300,272],[372,272],[336,334])],closed:[tri([264,210],[336,210],[300,150]),tri([264,210],[336,210],[300,270]),tri([264,210],[300,150],[230,190]),tri([264,210],[230,190],[230,250]),tri([336,210],[300,150],[370,190]),tri([336,210],[370,190],[370,250]),tri([264,210],[300,270],[230,250]),tri([336,210],[300,270],[370,250])]},
+      triPrism:{title:'Prisma segitiga · 5 bidang',faces:[sq(228,174,72,90),sq(300,174,72,90),sq(372,174,72,90),tri([300,174],[372,174],[336,112]),tri([300,264],[372,264],[336,326])],closed:[[[264,170],[336,170],[322,216],[264,216]],[[336,170],[384,196],[350,230],[322,216]],[[264,216],[322,216],[350,230],[300,254]],tri([264,170],[336,170],[322,216]),tri([264,216],[322,216],[300,254])]},
+      squarePrism:{title:'Prisma segiempat · 6 bidang',faces:[sq(264,174),sq(336,174),sq(408,174),sq(480,174),sq(264,102),sq(264,246)],closed:[[[264,170],[336,170],[322,216],[264,216]],[[336,170],[384,196],[350,230],[322,216]],[[264,216],[322,216],[350,230],[300,254]],[[216,196],[264,170],[264,216],[230,230]],sq(280,145,40,40),sq(280,230,40,40)]},
+      triPyramid:{title:'Limas segitiga · 4 bidang',faces:[tri([264,190],[336,190],[300,128]),tri([264,190],[336,190],[300,252]),tri([264,190],[228,252],[300,252]),tri([336,190],[372,252],[300,252])],closed:[tri([264,214],[336,214],[300,166]),tri([264,214],[336,214],[300,264]),tri([264,214],[300,264],[240,238]),tri([336,214],[300,264],[360,238])]},
+      squarePyramid:{title:'Limas segiempat · 5 bidang',faces:[sq(264,174),tri([264,174],[336,174],[300,112]),tri([336,174],[408,174],[372,112]),tri([336,246],[408,246],[372,308]),tri([264,246],[336,246],[300,308])],closed:[[[264,214],[336,214],[316,250],[284,250]],tri([264,214],[336,214],[300,154]),tri([336,214],[316,250],[374,238]),tri([336,214],[374,238],[300,154]),tri([264,214],[284,250],[226,238])]}
+    };
+    let activeShape = null, foldStep = 0, playTimer = null, animFrame = null;
+    const mix = (a,b,t) => a.map((v,i)=>v+(b[i]-v)*t);
+    function drawFold(amount=foldStep) {
+      if (!activeShape) return;
+      const ns=activeShape.faces.length; foldRange.max=String(ns); foldRange.value=String(amount);
+      foldSvg.innerHTML='';
+      activeShape.faces.forEach((from,i)=>{
+        const to=activeShape.closed[i], t=Math.max(0,Math.min(1,amount-i));
+        const pts=from.map((p,j)=>mix(p,to[j],t));
+        const polygon=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+        polygon.setAttribute('points',pts.map(p=>p.join(',')).join(' ')); polygon.setAttribute('class','fold-face');
+        polygon.setAttribute('fill',i<amount?'#b8dcf5':'#fff'); polygon.setAttribute('stroke',i<amount?'#4184bd':'#7b9bb5'); foldSvg.appendChild(polygon);
+        const center=pts.reduce((v,p)=>[v[0]+p[0]/pts.length,v[1]+p[1]/pts.length],[0,0]);
+        const label=document.createElementNS('http://www.w3.org/2000/svg','text'); label.setAttribute('x',center[0]);label.setAttribute('y',center[1]);label.setAttribute('class','fold-number');label.textContent=String(i+1);foldSvg.appendChild(label);
+      });
+      foldStep=amount; foldStatus.textContent=amount===0?'Jaring terbuka':amount>=ns?'Bentuk selesai':`Bidang ${amount} dari ${ns} terlipat`;
+      document.getElementById('foldNext').textContent=amount>=ns?'Selesai ✓':`Lipat bidang ${Math.floor(amount)+1} →`;
+    }
+    function animateTo(target) {
+      cancelAnimationFrame(animFrame); const start=foldStep, begin=performance.now(), duration=620;
+      function frame(now){const t=Math.min(1,(now-begin)/duration), eased=t*t*(3-2*t);drawFold(start+(target-start)*eased);if(t<1)animFrame=requestAnimationFrame(frame);}
+      animFrame=requestAnimationFrame(frame);
+    }
+    document.querySelectorAll('[data-model]').forEach(button=>button.addEventListener('click',()=>{
+      clearInterval(playTimer);activeShape=shapes[button.dataset.model];foldStep=0;document.getElementById('foldTitle').textContent=activeShape.title;drawFold(0);foldModal.classList.add('open');
+    }));
+    document.getElementById('foldNext').addEventListener('click',()=>{if(activeShape)animateTo(Math.min(activeShape.faces.length,Math.floor(foldStep)+1));});
+    document.getElementById('foldReset').addEventListener('click',()=>{clearInterval(playTimer);animateTo(0);document.getElementById('foldPlay').textContent='▶ Lipat';});
+    document.getElementById('foldPlay').addEventListener('click',event=>{
+      if(playTimer){clearInterval(playTimer);playTimer=null;event.currentTarget.textContent='▶ Lanjutkan';return;}
+      if(foldStep>=activeShape.faces.length)animateTo(0);
+      event.currentTarget.textContent='Ⅱ Jeda';playTimer=setInterval(()=>{if(foldStep>=activeShape.faces.length){clearInterval(playTimer);playTimer=null;event.currentTarget.textContent='▶ Lipat';return;}animateTo(Math.min(activeShape.faces.length,Math.floor(foldStep)+1));},760);
+    });
+    foldRange.addEventListener('input',event=>{clearInterval(playTimer);playTimer=null;cancelAnimationFrame(animFrame);drawFold(Number(event.target.value));});
+    function closeFoldModal(){foldModal.classList.remove('open');clearInterval(playTimer);playTimer=null;}
+    document.getElementById('closeFold').addEventListener('click',closeFoldModal);
+    foldModal.addEventListener('click',event=>{if(event.target===foldModal)closeFoldModal();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')closeFoldModal();});
 
     function pointFromEvent(event) {
       const box = canvas.getBoundingClientRect();

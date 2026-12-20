@@ -567,10 +567,10 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { TransformControls } from 'three/addons/controls/TransformControls.js';
-    import { createParametricGeometry, modelLabel, PARAMETRIC_MODEL_KINDS } from './models/parametric-models.js';
+    import { createParametricGeometry, modelLabel, PARAMETRIC_MODEL_KINDS } from './models/parametric-models.js?v=1f3130e';
     import { trianglesAreCoplanar, edgeIncidenceSummary, triangleArea } from './geometry/surface-analysis.js';
     import { hingeRotationMatrix, signedHingeAngle } from './folding/hinge-math.js';
-    import { classifySurfacePatch, netAccuracy } from './unfolding/surface-policy.js';
+    import { classifySurfacePatch, netAccuracy } from './unfolding/surface-policy.js?v=1f3130e';
 
     // Draw It data is the source of truth for the vector canvas, object manager,
     // project files, geometry analysis, and the existing 3D preview texture.

@@ -1,4 +1,4 @@
-import { regularPolygonVertices } from '../mathematics/polygons.js?v=1f3130e';
+import { regularPolygonVertices } from '../mathematics/polygons.js?v=bbf9a35';
 
 function extrudeProfile(THREE, points, height) {
   const shape = new THREE.Shape();

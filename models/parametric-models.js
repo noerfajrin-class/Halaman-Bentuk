@@ -1,6 +1,6 @@
-import { createCurvedSolid } from './curved-solids.js?v=1f3130e';
-import { createPolygonalSolid } from './polygonal-solids.js?v=1f3130e';
-import { createRegularPolyhedron } from './regular-polyhedra.js?v=1f3130e';
+import { createCurvedSolid } from './curved-solids.js?v=bbf9a35';
+import { createPolygonalSolid } from './polygonal-solids.js?v=bbf9a35';
+import { createRegularPolyhedron } from './regular-polyhedra.js?v=bbf9a35';
 
 const labels = {
   box: 'Kubus / Balok', cylinder: 'Tabung', sphere: 'Bola', cone: 'Kerucut',

@@ -99,7 +99,17 @@
     .close-button { width:34px; height:34px; border:0; border-radius:7px; color:#64768a; background:#f1f5f8; font-size:19px; cursor:pointer; }
     .model-stage { height:410px; display:grid; place-items:center; overflow:hidden; border:1px solid #e0e7ed; border-radius:8px; background:radial-gradient(ellipse at center,#eef6fb,#f8fafb 66%); perspective:900px; cursor:grab; touch-action:none; }
     .model-stage:active { cursor:grabbing; }
-    .model { --ry:-28deg; --rx:58deg; width:min(55vw,270px); height:min(55vw,270px); position:relative; transform-style:preserve-3d; transform:rotateX(var(--rx)) rotateY(var(--ry)); transition:transform .12s linear; }
+    .model { --ry:-18deg; --rx:18deg; width:min(55vw,270px); height:min(55vw,270px); position:relative; transform-style:preserve-3d; transform:rotateX(var(--rx)) rotateY(var(--ry)); transition:transform .16s linear; }
+    .model.is-net { width:100%; height:100%; position:absolute; inset:0; display:grid; place-items:center; }
+    .fold-model { position:relative; flex:none; transform-style:preserve-3d; }
+    .fold-sheet { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; transform:translateZ(-1px); opacity:1; transition:opacity .48s ease .18s; }
+    .fold-panel { position:absolute; display:block; overflow:hidden; border:1px solid #557c9e; background-color:#fff; background-position:center; background-size:100% 100%; background-repeat:no-repeat; opacity:.02; transform-style:preserve-3d; backface-visibility:visible; transition:transform 1.35s cubic-bezier(.2,.75,.2,1), opacity .25s ease; box-shadow:0 1px 5px #456d8d18; }
+    .fold-model.is-folded .fold-sheet { opacity:0; }
+    .fold-model.is-folded .fold-panel { opacity:1; transform:var(--fold-transform); }
+    .fold-panel.cap { border-radius:50%; }
+    .fold-panel.segment { border-width:1px; }
+    .model.is-net:has(.fold-model.is-folded) { --rx:18deg; --ry:-22deg; }
+    .model-help { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; margin:12px 0 0; color:#7d8b99; font-size:11px; text-align:center; }
     .model-side { position:absolute; inset:0; transform:translateZ(-24px); border:1px solid #4f84b6; border-radius:2px; background:#77aada; box-shadow:14px 12px 0 #507fac; }
     .model-face { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; transform:translateZ(25px); border:1px solid #7ca8cc; background:#fff; box-shadow:0 15px 28px #53779724; }
     #modelTexture { width:100%; height:100%; object-fit:contain; }
@@ -228,9 +238,9 @@
     <div class="modal-card">
       <div class="modal-head"><h2 id="modelTitle">Pratinjau hasil 3D</h2><button class="close-button" id="closeModal" aria-label="Tutup">×</button></div>
       <div class="model-stage" id="modelStage" aria-label="Seret untuk memutar objek 3D">
-        <div class="model" id="model"><div class="model-side"></div><div class="model-face"><img id="modelTexture" alt="Tekstur sketsa pada bentuk 3D"><span class="model-empty" id="modelEmpty">Gambar sesuatu di kanvas untuk melihatnya di sini.</span></div></div>
+        <div class="model" id="model"></div>
       </div>
-      <p class="model-help">Seret pratinjau ke kiri atau kanan untuk memutar objek.</p>
+      <div class="model-help"><span id="modelHint">Seret pratinjau ke kiri atau kanan untuk memutar objek.</span><button class="button hidden" id="replayFold">↻ &nbsp;Ulangi lipatan</button></div>
     </div>
   </div>
   <div class="toast" id="toast" role="status"></div>
@@ -242,6 +252,8 @@
     const canvas = document.getElementById('drawingCanvas');
     const ctx = canvas.getContext('2d');
     let currentTool = 'pencil';
+    let activeTemplate = null;
+    let templateLayout = null;
     let drawing = false;
     let startPoint = null;
     let savedFrame = null;
@@ -376,6 +388,7 @@
       netLine(x + side, y, x + side, y + side); netLine(x + side * 2, y, x + side * 2, y + side);
       netLine(x + side, rowY + side, x + side, rowY + side * 2); netLine(x + side * 2, rowY + side, x + side * 2, rowY + side * 2);
       const t = Math.max(15, side * .24);
+      templateLayout = { kind:'cube', x, y, side, bounds:{ x:x-t, y:y-t, width:side*4+t*2, height:side*3+t*2 } };
       netTab(x, rowY, x, rowY + side, -1, 0, t);
       netTab(x + side * 4, rowY, x + side * 4, rowY + side, 1, 0, t);
       netTab(x + side, y, x + side * 2, y, 0, -1, t);
@@ -404,6 +417,7 @@
       netLine(x, y, x, y + bw); netLine(x + aw, y, x + aw, y + bw);
       netLine(x, rowY + ch, x, rowY + ch + bw); netLine(x + aw, rowY + ch, x + aw, rowY + ch + bw);
       const t = Math.max(15, Math.min(24, scale * .22));
+      templateLayout = { kind:'box', x, y, aw, bw, ch, bounds:{ x:x-t, y:y-t, width:totalW+t*2, height:totalH+t*2 } };
       netTab(x, rowY, x, rowY + ch, -1, 0, t);
       netTab(x + totalW, rowY, x + totalW, rowY + ch, 1, 0, t);
       netTab(x, y, x + aw, y, 0, -1, t);
@@ -421,7 +435,7 @@
     function drawCylinderNet(width, height) {
       const radiusUnits = .48, cylinderHeightUnits = 1.72, seamUnits = .3, tabUnits = .2, gapUnits = .38;
       const circumferenceUnits = Math.PI * 2 * radiusUnits;
-      const capGapUnits = .28;
+      const capGapUnits = .55;
       const totalWUnits = circumferenceUnits + seamUnits + gapUnits + 2 * radiusUnits + 2 * tabUnits;
       const totalHUnits = Math.max(cylinderHeightUnits, 4 * radiusUnits + capGapUnits + 2 * tabUnits);
       const scale = Math.min((width - 110) / totalWUnits, (height - 130) / totalHUnits, 105);
@@ -432,6 +446,9 @@
       const totalH = Math.max(rectH, radius * 4 + capGap + tabDepth * 2);
       const x = (width - totalW) / 2, y = (height - totalH) / 2 + 12;
       const rectY = y + (totalH - rectH) / 2;
+      const cx = x + rectW + seam + gap + radius + tabDepth;
+      const centers = [y + radius + tabDepth, y + radius * 3 + capGap + tabDepth];
+      templateLayout = { kind:'cylinder', x, y, width:totalW, height:totalH, rectY, rectW, rectH, radius, cx, centers, bounds:{ x, y, width:totalW, height:totalH } };
       netFace(x, rectY, rectW, rectH, '#fbfdff');
       netLine(x, rectY, x + rectW, rectY, '#4a5a6a'); netLine(x, rectY + rectH, x + rectW, rectY + rectH, '#4a5a6a');
       netLine(x, rectY, x, rectY + rectH, '#4a5a6a');
@@ -441,8 +458,6 @@
       netLine(x + rectW + seam, rectY, x + rectW + seam, rectY + rectH, '#4a5a6a');
       netLine(x + rectW, rectY + rectH, x + rectW + seam, rectY + rectH, '#7d8d9d');
       netLine(x + rectW, rectY, x + rectW, rectY + rectH, '#438dc9', [6, 4]);
-      const cx = x + rectW + seam + gap + radius + tabDepth;
-      const centers = [y + radius + tabDepth, y + radius * 3 + capGap + tabDepth];
       centers.forEach(cy => {
         ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fillStyle = '#fbfdff'; ctx.fill();
         ctx.strokeStyle = '#4a5a6a'; ctx.lineWidth = 1.6; ctx.setLineDash([]); ctx.stroke();
@@ -469,6 +484,7 @@
       if (name === 'cube') drawCubeNet(width, height);
       if (name === 'box') drawBoxNet(width, height);
       if (name === 'cylinder') drawCylinderNet(width, height);
+      activeTemplate = name;
       hasInk = true; currentTool = 'pencil';
       document.querySelectorAll('[data-tool]').forEach(item => item.classList.toggle('active', item.dataset.tool === 'pencil'));
       const names = { cube: 'Kubus', box: 'Balok', cylinder: 'Tabung' };
@@ -484,23 +500,140 @@
     document.getElementById('clearCanvas').addEventListener('click', () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      hasInk = false; showToast('Kanvas sudah dibersihkan.');
+      hasInk = false; activeTemplate = null; templateLayout = null; showToast('Kanvas sudah dibersihkan.');
     });
     document.getElementById('exportPdf').addEventListener('click', () => window.print());
 
     const modal = document.getElementById('modelModal');
     const model = document.getElementById('model');
-    const modelTexture = document.getElementById('modelTexture');
-    const modelEmpty = document.getElementById('modelEmpty');
-    document.getElementById('show3d').addEventListener('click', () => {
-      if (hasInk) {
-        modelTexture.src = canvas.toDataURL('image/png');
-        modelTexture.classList.remove('hidden'); modelEmpty.classList.add('hidden');
-      } else {
-        modelTexture.classList.add('hidden'); modelEmpty.classList.remove('hidden');
+    const replayFold = document.getElementById('replayFold');
+    const modelHint = document.getElementById('modelHint');
+    function cropDataUrl(rect) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const crop = document.createElement('canvas');
+      crop.width = Math.max(1, Math.round(rect.width * dpr));
+      crop.height = Math.max(1, Math.round(rect.height * dpr));
+      crop.getContext('2d').drawImage(canvas,
+        Math.round(rect.x * dpr), Math.round(rect.y * dpr), crop.width, crop.height,
+        0, 0, crop.width, crop.height);
+      return crop.toDataURL('image/png');
+    }
+    function addFoldPanel(container, rect, bounds, scale, target, rotation, extraClass = '', order = 0) {
+      const panel = document.createElement('div');
+      panel.className = 'fold-panel ' + extraClass;
+      const left = (rect.x - bounds.x) * scale, top = (rect.y - bounds.y) * scale;
+      const initialX = rect.x + rect.width / 2, initialY = rect.y + rect.height / 2;
+      panel.style.left = left + 'px'; panel.style.top = top + 'px';
+      panel.style.width = rect.width * scale + 'px'; panel.style.height = rect.height * scale + 'px';
+      panel.style.backgroundImage = 'url("' + cropDataUrl(rect) + '")';
+      panel.style.setProperty('--fold-transform',
+        'translate3d(' + ((target.x - initialX) * scale) + 'px,' + ((target.y - initialY) * scale) + 'px,' + (target.z * scale) + 'px) ' + rotation);
+      panel.style.transitionDelay = Math.min(order * 35, 760) + 'ms';
+      container.appendChild(panel);
+      return panel;
+    }
+    function cubeFaces(layout) {
+      const { x, y, side:s } = layout;
+      const row = y + s, midX = x + 2 * s, midY = y + 1.5 * s;
+      return [
+        { rect:{x:x+s,y:row,width:s,height:s}, target:{x:midX,y:midY,z:0}, rotation:'rotateX(0deg) rotateY(0deg)' },
+        { rect:{x:x+2*s,y:row,width:s,height:s}, target:{x:x+2.5*s,y:midY,z:s/2}, rotation:'rotateY(90deg)' },
+        { rect:{x:x+3*s,y:row,width:s,height:s}, target:{x:midX,y:midY,z:s}, rotation:'rotateY(180deg)' },
+        { rect:{x,y:row,width:s,height:s}, target:{x:x+1.5*s,y:midY,z:s/2}, rotation:'rotateY(-90deg)' },
+        { rect:{x:x+s,y,width:s,height:s}, target:{x:midX,y:y+s,z:s/2}, rotation:'rotateX(-90deg)' },
+        { rect:{x:x+s,y:y+2*s,width:s,height:s}, target:{x:midX,y:y+2*s,z:s/2}, rotation:'rotateX(90deg)' }
+      ];
+    }
+    function boxFaces(layout) {
+      const { x, y, aw, bw, ch } = layout;
+      const rowY = y + bw, widths = [aw,bw,aw,bw];
+      const centerOffset = aw / 2 + bw;
+      let cursor = x;
+      const rects = widths.map(w => { const rect = {x:cursor,y:rowY,width:w,height:ch}; cursor += w; return rect; });
+      const midY = y + bw + ch / 2;
+      return [
+        { rect:rects[0], target:{x:x+aw/2+centerOffset,y:midY,z:0}, rotation:'rotateY(0deg)' },
+        { rect:rects[1], target:{x:x+aw+centerOffset,y:midY,z:bw/2}, rotation:'rotateY(90deg)' },
+        { rect:rects[2], target:{x:x+aw/2+centerOffset,y:midY,z:bw}, rotation:'rotateY(180deg)' },
+        { rect:rects[3], target:{x:x+centerOffset,y:midY,z:bw/2}, rotation:'rotateY(-90deg)' },
+        { rect:{x,y,width:aw,height:bw}, target:{x:x+aw/2+centerOffset,y:y+bw,z:bw/2}, rotation:'rotateX(-90deg)' },
+        { rect:{x,y:y+bw+ch,width:aw,height:bw}, target:{x:x+aw/2+centerOffset,y:y+bw+ch,z:bw/2}, rotation:'rotateX(90deg)' }
+      ];
+    }
+    function buildFoldModel() {
+      const layout = templateLayout;
+      const bounds = layout.bounds;
+      const stage = document.getElementById('modelStage');
+      const scale = Math.min((stage.clientWidth - 78) / bounds.width, (stage.clientHeight - 76) / bounds.height, 1.15);
+      model.innerHTML = '';
+      model.classList.add('is-net');
+      const assembly = document.createElement('div');
+      assembly.className = 'fold-model';
+      assembly.style.width = bounds.width * scale + 'px';
+      assembly.style.height = bounds.height * scale + 'px';
+      const sheet = document.createElement('img');
+      sheet.className = 'fold-sheet'; sheet.alt = 'Jaring 2D dengan garis potong, lipat, dan tab lem';
+      sheet.src = cropDataUrl(bounds);
+      assembly.appendChild(sheet);
+      if (layout.kind === 'cube') {
+        cubeFaces(layout).forEach((face, index) => addFoldPanel(assembly, face.rect, bounds, scale, face.target, face.rotation, '', index));
+      } else if (layout.kind === 'box') {
+        boxFaces(layout).forEach((face, index) => addFoldPanel(assembly, face.rect, bounds, scale, face.target, face.rotation, '', index));
+      } else if (layout.kind === 'cylinder') {
+        const { x, rectY, rectW, rectH, radius, cx, centers } = layout;
+        const centerX = (x + bounds.width / 2);
+        const centerY = rectY + rectH / 2;
+        const count = 24, segmentWidth = rectW / count;
+        for (let i = 0; i < count; i++) {
+          const theta = (i + .5) / count * Math.PI * 2;
+          const rect = {x:x+i*segmentWidth,y:rectY,width:segmentWidth,height:rectH};
+          const target = {x:centerX+radius*Math.sin(theta),y:centerY,z:radius*Math.cos(theta)};
+          addFoldPanel(assembly, rect, bounds, scale, target, 'rotateY(' + (theta * 180 / Math.PI) + 'deg)', 'segment', i);
+        }
+        const capTargetYs = [centerY - rectH/2, centerY + rectH/2];
+        centers.forEach((cy, index) => {
+          const rect = {x:cx-radius,y:cy-radius,width:radius*2,height:radius*2};
+          const target = {x:centerX,y:capTargetYs[index],z:0};
+          addFoldPanel(assembly, rect, bounds, scale, target, 'rotateX(' + (index === 0 ? '90deg' : '-90deg') + ')', 'cap', count + index);
+        });
       }
-      modal.classList.add('open');
+      model.appendChild(assembly);
+      model.style.setProperty('--rx', '0deg'); model.style.setProperty('--ry', '0deg');
+      modelHint.textContent = 'Pola 2D melipat menjadi bentuk 3D. Seret untuk memutar hasilnya.';
+      replayFold.classList.remove('hidden');
+      return assembly;
+    }
+    function playFoldAnimation(assembly) {
+      if (!assembly) return;
+      assembly.classList.remove('is-folded');
+      rotationX = 0; rotationY = 0;
+      model.style.setProperty('--rx', '0deg'); model.style.setProperty('--ry', '0deg');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        assembly.classList.add('is-folded');
+        rotationX = 18; rotationY = -22;
+        model.style.setProperty('--rx', '18deg'); model.style.setProperty('--ry', '-22deg');
+      }));
+    }
+    document.getElementById('show3d').addEventListener('click', () => {
+      if (activeTemplate && templateLayout) {
+        const assembly = buildFoldModel();
+        modal.classList.add('open');
+        playFoldAnimation(assembly);
+      } else {
+        model.classList.remove('is-net');
+        rotationX = 58; rotationY = -28;
+        model.style.setProperty('--rx', '58deg'); model.style.setProperty('--ry', '-28deg');
+        model.innerHTML = '<div class="model-side"></div><div class="model-face"><img id="modelTexture" alt="Tekstur sketsa pada bentuk 3D"><span class="model-empty">Gambar sesuatu di kanvas untuk melihatnya di sini.</span></div>';
+        const modelTexture = model.querySelector('#modelTexture');
+        const modelEmpty = model.querySelector('.model-empty');
+        if (hasInk) { modelTexture.src = canvas.toDataURL('image/png'); modelEmpty.classList.add('hidden'); }
+        else modelTexture.classList.add('hidden');
+        modelHint.textContent = 'Seret pratinjau ke kiri atau kanan untuk memutar objek.';
+        replayFold.classList.add('hidden');
+        modal.classList.add('open');
+      }
     });
+    replayFold.addEventListener('click', () => playFoldAnimation(model.querySelector('.fold-model')));
     function closeModal() { modal.classList.remove('open'); }
     document.getElementById('closeModal').addEventListener('click', closeModal);
     modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });

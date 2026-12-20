@@ -103,19 +103,21 @@
     .model.is-net { width:100%; height:100%; position:absolute; inset:0; display:grid; place-items:center; }
     .fold-model { position:relative; flex:none; transform-style:preserve-3d; }
     .fold-sheet { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; transform:translateZ(-1px); opacity:1; transition:opacity .48s ease .18s; }
-    .fold-panel { position:absolute; display:block; overflow:hidden; border:1px solid #557c9e; background-color:#fff; background-position:center; background-size:100% 100%; background-repeat:no-repeat; opacity:.02; transform-style:preserve-3d; backface-visibility:visible; transition:transform 1.35s cubic-bezier(.2,.75,.2,1), opacity .25s ease; box-shadow:0 1px 5px #456d8d18; }
+    .fold-panel { position:absolute; display:block; overflow:hidden; border:1px solid #557c9e; background-color:#fff; background-position:center; background-size:100% 100%; background-repeat:no-repeat; opacity:.02; transform-style:preserve-3d; backface-visibility:visible; transition:transform 2.8s cubic-bezier(.2,.75,.2,1), opacity .65s ease; box-shadow:0 1px 5px #456d8d18; }
     .fold-model[data-step="1"] .fold-sheet { opacity:.72; }
     .fold-model[data-step="2"] .fold-sheet { opacity:.42; }
+    .fold-model[data-kind="cube"][data-step="1"] .fold-sheet { opacity:.8; }
+    .fold-model[data-kind="cube"][data-step="2"] .fold-sheet { opacity:.6; }
+    .fold-model[data-kind="cube"][data-step="3"] .fold-sheet { opacity:.4; }
+    .fold-model[data-kind="cube"][data-step="4"] .fold-sheet { opacity:.2; }
+    .fold-model[data-kind="cube"][data-step="5"] .fold-sheet { opacity:0; }
     .fold-model[data-step="3"] .fold-sheet,.fold-model[data-step="4"] .fold-sheet { opacity:0; }
     .fold-model[data-step] .fold-panel { opacity:.03; }
     .fold-model[data-step] .fold-panel.is-folded { opacity:1; transform:var(--fold-transform); }
     .fold-panel.cap { border-radius:50%; }
     .fold-panel.segment { border-width:1px; }
-    .model.is-net:has(.fold-model[data-step="2"]) { --rx:18deg; --ry:-22deg; }
+    .model.is-net:has(.fold-model[data-step="1"],.fold-model[data-step="2"],.fold-model[data-step="3"],.fold-model[data-step="4"],.fold-model[data-step="5"]) { --rx:18deg; --ry:-22deg; }
     .model-help { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; margin:12px 0 0; color:#7d8b99; font-size:11px; text-align:center; }
-    .fold-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:12px; }
-    .fold-controls .button { min-height:32px; }
-    .fold-step-label { min-width:150px; color:#66798c; font-size:11px; text-align:center; }
     .fold-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:12px; }
     .fold-controls .button { min-height:32px; }
     .fold-step-label { min-width:150px; color:#66798c; font-size:11px; text-align:center; }
@@ -538,7 +540,7 @@
       panel.style.backgroundImage = 'url("' + cropDataUrl(rect) + '")';
       panel.style.setProperty('--fold-transform',
         'translate3d(' + ((target.x - initialX) * scale) + 'px,' + ((target.y - initialY) * scale) + 'px,' + (target.z * scale) + 'px) ' + rotation);
-      panel.style.transitionDelay = Math.min(order * 22, 350) + 'ms';
+      panel.style.transitionDelay = Math.min(order * 320, 960) + 'ms';
       container.appendChild(panel);
       return panel;
     }
@@ -547,9 +549,9 @@
       const row = y + s, midX = x + 2 * s, midY = y + 1.5 * s;
       return [
         { rect:{x:x+s,y:row,width:s,height:s}, target:{x:midX,y:midY,z:0}, rotation:'rotateX(0deg) rotateY(0deg)' },
-        { rect:{x:x+2*s,y:row,width:s,height:s}, target:{x:x+2.5*s,y:midY,z:s/2}, rotation:'rotateY(90deg)' },
+        { rect:{x:x+2*s,y:row,width:s,height:s}, target:{x:x+2*s,y:midY,z:s/2}, rotation:'rotateY(90deg)' },
         { rect:{x:x+3*s,y:row,width:s,height:s}, target:{x:midX,y:midY,z:s}, rotation:'rotateY(180deg)' },
-        { rect:{x,y:row,width:s,height:s}, target:{x:x+1.5*s,y:midY,z:s/2}, rotation:'rotateY(-90deg)' },
+        { rect:{x,y:row,width:s,height:s}, target:{x:x+s,y:midY,z:s/2}, rotation:'rotateY(-90deg)' },
         { rect:{x:x+s,y,width:s,height:s}, target:{x:midX,y:y+s,z:s/2}, rotation:'rotateX(-90deg)' },
         { rect:{x:x+s,y:y+2*s,width:s,height:s}, target:{x:midX,y:y+2*s,z:s/2}, rotation:'rotateX(90deg)' }
       ];
@@ -587,7 +589,8 @@
       assembly.appendChild(sheet);
       const panels = [];
       if (layout.kind === 'cube') {
-        cubeFaces(layout).forEach((face, index) => panels.push({ panel:addFoldPanel(assembly, face.rect, bounds, scale, face.target, face.rotation, '', index), step:index === 0 ? 0 : (index < 4 ? 1 : 2) }));
+        const foldOrder = [0,1,5,2,3,4];
+        cubeFaces(layout).forEach((face, index) => panels.push({ panel:addFoldPanel(assembly, face.rect, bounds, scale, face.target, face.rotation, '', 0), step:foldOrder[index] }));
       } else if (layout.kind === 'box') {
         boxFaces(layout).forEach((face, index) => panels.push({ panel:addFoldPanel(assembly, face.rect, bounds, scale, face.target, face.rotation, '', index), step:index < 4 ? 1 : 2 }));
       } else if (layout.kind === 'cylinder') {
@@ -610,7 +613,7 @@
       }
       model.appendChild(assembly);
       model.style.setProperty('--rx', '0deg'); model.style.setProperty('--ry', '0deg');
-      assembly.dataset.step = '0'; assembly.dataset.maxStep = '2';
+      assembly.dataset.step = '0'; assembly.dataset.maxStep = layout.kind === 'cube' ? '5' : '2'; assembly.dataset.kind = layout.kind;
       panels.forEach(({panel,step}) => { panel.dataset.step = String(step); });
       modelHint.textContent = 'Ikuti tahap lipatan sesuai garis dan tab lem pada referensi jaring.';
       foldControls.classList.remove('hidden');
@@ -619,16 +622,31 @@
     }
     const foldControls = document.getElementById('foldControls');
     const foldStepLabel = document.getElementById('foldStepLabel');
-    const stepLabels = ['Jaring 2D siap dilipat', 'Lipat sisi-sisi menjadi dinding', 'Lipat alas dan tutup, lalu rekatkan tab'];
+    let foldUnlockTimer;
+    const stepLabels = {
+      cube:['Jaring 2D siap dilipat','Lipat dinding kanan','Lipat dinding kiri','Lipat sisi atas','Lipat sisi bawah','Tutup kubus dan rekatkan tab'],
+      box:['Jaring 2D siap dilipat','Lipat empat sisi menjadi dinding','Pasang alas dan tutup, lalu rekatkan tab'],
+      cylinder:['Jaring 2D siap dilipat','Gulung selimut tabung dan rekatkan sambungannya','Lipat tab lingkaran, lalu pasang tutup dan alas']
+    };
     function setFoldStep(assembly, step) {
       if (!assembly) return;
       const current = Math.max(0, Math.min(Number(assembly.dataset.maxStep || 2), step));
+      const previous = Number(assembly.dataset.step || 0);
       assembly.dataset.step = String(current);
       assembly.querySelectorAll('.fold-panel').forEach(panel => panel.classList.toggle('is-folded', Number(panel.dataset.step) <= current));
-      foldStepLabel.textContent = 'Langkah ' + current + ' dari 2 · ' + stepLabels[current];
-      document.getElementById('prevFold').disabled = current === 0;
-      document.getElementById('nextFold').disabled = current >= Number(assembly.dataset.maxStep || 2);
-      document.getElementById('nextFold').textContent = current >= Number(assembly.dataset.maxStep || 2) ? 'Selesai' : 'Langkah berikutnya →';
+      const maxStep = Number(assembly.dataset.maxStep || 2);
+      const labels = stepLabels[assembly.dataset.kind] || stepLabels.box;
+      foldStepLabel.textContent = (current === 0 ? 'Mulai · ' : 'Langkah ' + current + ' dari ' + maxStep + ' · ') + labels[current];
+      const previousButton = document.getElementById('prevFold'), nextButton = document.getElementById('nextFold');
+      previousButton.disabled = current === 0;
+      nextButton.disabled = current >= maxStep;
+      document.getElementById('nextFold').textContent = current >= maxStep ? 'Selesai' : 'Langkah berikutnya →';
+      clearTimeout(foldUnlockTimer);
+      if (current !== previous && current > 0) {
+        previousButton.disabled = true; nextButton.disabled = true;
+        const wait = assembly.dataset.kind === 'cylinder' ? 4800 : (assembly.dataset.kind === 'box' ? 3900 : 3000);
+        foldUnlockTimer = setTimeout(() => { previousButton.disabled = current === 0; nextButton.disabled = current >= maxStep; }, wait);
+      }
     }
     function playFoldAnimation(assembly) { setFoldStep(assembly, 0); rotationX = 8; rotationY = -12; model.style.setProperty('--rx', '8deg'); model.style.setProperty('--ry', '-12deg'); }
     document.getElementById('show3d').addEventListener('click', () => {

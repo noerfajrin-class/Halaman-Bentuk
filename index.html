@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mulai belajar desain dan pemodelan 3D bersama Menjadi3D.">
+  <title>Menjadi3D — Mulai dari ide, jadi 3D</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f4f4f1;
+      --muted: #aaa9a1;
+      --bg: #11120f;
+      --panel: #1b1d18;
+      --lime: #c8f169;
+      --line: rgba(255,255,255,.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: auto; }
+    header { border-bottom: 1px solid var(--line); }
+    nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { font-size: 1.15rem; font-weight: 800; letter-spacing: -.04em; }
+    .brand span { color: var(--lime); }
+    .nav-links { display: flex; gap: 28px; color: var(--muted); font-size: .92rem; }
+    .nav-links a:hover { color: var(--ink); }
+    .hero { padding: 94px 0 82px; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 56px; }
+    .eyebrow { color: var(--lime); font-size: .78rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { max-width: 680px; margin: 16px 0 20px; font-size: clamp(3rem, 7vw, 5.8rem); line-height: .98; letter-spacing: -.075em; }
+    h1 span { color: var(--lime); }
+    .intro { max-width: 540px; color: var(--muted); font-size: 1.08rem; }
+    .actions { display: flex; align-items: center; gap: 20px; margin-top: 30px; }
+    .button { display: inline-block; padding: 13px 19px; border-radius: 8px; background: var(--lime); color: #171a10; font-weight: 800; }
+    .button:hover { background: #d8ff85; }
+    .text-link { color: var(--muted); font-size: .93rem; }
+    .art { min-height: 390px; position: relative; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: radial-gradient(ellipse at 52% 48%, #31382b 0%, #20231c 38%, #171914 72%); }
+    .art::before, .art::after { content: ""; position: absolute; width: 250px; height: 250px; border: 1px solid rgba(200,241,105,.18); border-radius: 50%; }
+    .art::after { width: 330px; height: 330px; }
+    .shape { width: 160px; height: 160px; z-index: 1; background: linear-gradient(135deg, #e0ff9d 0%, #9fc74c 43%, #536d26 100%); clip-path: polygon(50% 0, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%); filter: drop-shadow(0 20px 25px rgba(0,0,0,.4)); transform: rotate(-10deg); }
+    .art-label { position: absolute; right: 22px; bottom: 18px; color: #c5c5b9; font-size: .77rem; letter-spacing: .1em; text-transform: uppercase; }
+    .section { padding: 28px 0 90px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
+    h2 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.5rem); letter-spacing: -.05em; }
+    .section-head p { margin: 0; max-width: 410px; color: var(--muted); }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { padding: 25px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .number { color: var(--lime); font-size: .8rem; font-weight: 800; letter-spacing: .1em; }
+    .card h3 { margin: 22px 0 8px; font-size: 1.12rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .94rem; }
+    footer { border-top: 1px solid var(--line); padding: 23px 0; color: var(--muted); font-size: .85rem; }
+    @media (max-width: 760px) {
+      .nav-links { gap: 15px; font-size: .84rem; }
+      .hero { grid-template-columns: 1fr; padding: 64px 0 55px; gap: 36px; }
+      .art { min-height: 290px; }
+      .section-head { align-items: start; flex-direction: column; }
+      .cards { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 460px) {
+      .wrap { width: min(100% - 28px, 1120px); }
+      .nav-links a:first-child { display: none; }
+      .actions { align-items: start; flex-direction: column; gap: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Navigasi utama">
+      <a class="brand" href="#beranda">menjadi<span>3D</span></a>
+      <div class="nav-links">
+        <a href="#belajar">Mulai belajar</a>
+        <a href="#tentang">Tentang</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="beranda">
+    <section class="hero wrap" id="tentang">
+      <div>
+        <div class="eyebrow">Ruang belajar kreatif</div>
+        <h1>Mulai dari ide,<br>jadi <span>3D.</span></h1>
+        <p class="intro">Belajar mengubah gagasan menjadi bentuk tiga dimensi. Mulai pelan-pelan, kenali alatnya, lalu buat karya pertamamu.</p>
+        <div class="actions">
+          <a class="button" href="#belajar">Jelajahi materi</a>
+          <a class="text-link" href="#belajar">Lihat jalur belajar →</a>
+        </div>
+      </div>
+      <div class="art" role="img" aria-label="Ilustrasi bentuk geometri tiga dimensi berwarna hijau">
+        <div class="shape"></div>
+        <div class="art-label">Ruang untuk berkreasi</div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="belajar">
+      <div class="section-head">
+        <h2>Mulai dari dasar</h2>
+        <p>Tiga langkah sederhana untuk membangun fondasi pemodelan 3D.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="number">01 / KENALI</div>
+          <h3>Pahami ruang 3D</h3>
+          <p>Kenali sumbu, sudut pandang, dan cara objek tersusun di dalam ruang.</p>
+        </article>
+        <article class="card">
+          <div class="number">02 / BENTUK</div>
+          <h3>Bangun objek</h3>
+          <p>Mulai dari bentuk sederhana, lalu gabungkan menjadi model yang kamu inginkan.</p>
+        </article>
+        <article class="card">
+          <div class="number">03 / KARYA</div>
+          <h3>Bagikan hasilnya</h3>
+          <p>Rapikan, beri material, dan siapkan model untuk ditampilkan atau dicetak.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">© 2026 Menjadi3D · Belajar, mencoba, berkarya.</div>
+  </footer>
+</body>
+</html>

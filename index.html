@@ -791,8 +791,8 @@
       for(const z of [-height/2,height/2])for(let i=0;i<sides;i++){const a=Math.PI/2+i*2*Math.PI/sides;points.push([radius*Math.cos(a),radius*Math.sin(a),z]);}
       const bottom=Array.from({length:sides},(_,i)=>sides-1-i),top=Array.from({length:sides},(_,i)=>sides+i);
       const faces=[{id:1,vertices:bottom,parent:null}];
-      for(let i=0;i<sides;i++)faces.push({id:i+2,vertices:[i,(i+1)%sides,sides+(i+1)%sides,sides+i],parent:1});
-      faces.push({id:sides+2,vertices:top,parent:2});
+      for(let i=0;i<sides;i++)faces.push({id:i+2,vertices:[i,(i+1)%sides,sides+(i+1)%sides,sides+i],parent:i===0?1:i+1});
+      faces.push({id:sides+2,vertices:top,parent:sides+1});
       return {title,kind:'poly',points,faces,names:['Alas',...Array.from({length:sides},(_,i)=>`Sisi ${i+1}`),'Atas']};
     }
     const polyShapes={

@@ -1,10 +1,8 @@
+import { regularPolygonCoordinates } from './trigonometry.js';
+
 export function regularPolygonVertices(sides, radius, startAngle = -Math.PI / 2) {
-  const n = Math.max(3, Math.floor(Number(sides) || 3));
   const r = Math.max(0.001, Number(radius) || 1);
-  return Array.from({ length: n }, (_, i) => {
-    const theta = startAngle + 2 * Math.PI * i / n;
-    return [r * Math.cos(theta), r * Math.sin(theta)];
-  });
+  return regularPolygonCoordinates(sides, r, startAngle);
 }
 
 export function polygonPerimeter(points) {

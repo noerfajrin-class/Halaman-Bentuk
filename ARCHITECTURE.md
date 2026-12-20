@@ -8,9 +8,13 @@ Draw It tetap dijalankan sebagai aplikasi client-side di GitHub Pages. `index.ht
 index.html
 ARCHITECTURE.md
 mathematics/
-  polygons.js                 # koordinat, keliling, dan luas poligon beraturan
+  trigonometry.js             # sudut, koordinat polar, arc, dan generator koordinat
+  polygons.js                 # perimeter, luas, dan API geometri poligon
 models/
-  parametric-models.js        # validasi parameter dan BufferGeometry per keluarga
+  parametric-models.js        # API bersama, validasi, label, dan dispatcher model
+  polygonal-solids.js         # prisma, limas, dan ekstrusi poligonal
+  curved-solids.js            # tabung, kerucut, bola, torus, dan varian lengkung
+  regular-polyhedra.js        # tetrahedron sampai icosahedron
 geometry/
   surface-analysis.js         # coplanarity, luas segitiga, dan validasi incidence rusuk
 folding/
@@ -21,9 +25,9 @@ unfolding/
 
 ## Kontrak model parametrik
 
-`createParametricGeometry(THREE, kind, parameters)` membuat mesh dari parameter aktual. `ParametricModel` menyediakan validasi, pembuatan geometri, label, dan serialisasi. Model poligon memakai satu implementasi bersama dengan parameter `n`; prisma dan limas tidak memiliki generator terpisah untuk setiap jumlah sisi.
+`createParametricGeometry(THREE, kind, parameters)` membuat mesh dari parameter aktual. `ParametricModel` menyediakan validasi, pembuatan geometri, label, dan serialisasi. Dispatcher memilih keluarga polygonal, curved, atau regular-polyhedron. Model poligon memakai satu implementasi bersama dengan parameter `n`; prisma dan limas tidak memiliki generator terpisah untuk setiap jumlah sisi. Koordinat poligon memakai modul trigonometri bersama, bukan rumus yang disalin pada setiap model.
 
-Model library saat ini menyediakan kubus/balok, tabung, kerucut, bola, setengah bola, prisma dan limas poligon sampai 32 sisi, kerucut terpancung, setengah/seperempat tabung, tabung elips, pipa, baji, torus, tetrahedron, octahedron, dodecahedron, dan icosahedron. Field parameter hanya ditampilkan sesuai keluarga model yang dipilih.
+Model library saat ini menyediakan kubus/balok, tabung, kerucut, bola, setengah bola, prisma dan limas poligon sampai 32 sisi, kerucut terpancung, setengah/seperempat tabung, tabung elips, pipa, baji, torus, tetrahedron, octahedron, dodecahedron, dan icosahedron. Field parameter hanya ditampilkan sesuai keluarga model yang dipilih. Model lanjutan seperti antiprisma, Boolean gabungan, sweep, dan loft belum disediakan dan tidak ditampilkan sebagai pilihan aktif.
 
 ## Unfolding dan folding
 

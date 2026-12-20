@@ -100,6 +100,45 @@
     .fold-speed { display:inline-flex; align-items:center; gap:6px; color:#718196; font-size:11px; }
     .fold-speed input { width:75px; accent-color:#438fd4; }
     .button:disabled { cursor:not-allowed; opacity:.55; }
+    .draw-actions { display:flex; flex-wrap:wrap; gap:7px; }
+    .advanced-editor { height:min(760px,calc(100vh - 165px)); min-height:550px; display:grid; grid-template-columns:154px minmax(0,1fr) 238px; overflow:hidden; border:1px solid #cfd9e2; border-radius:9px; background:#fff; box-shadow:var(--shadow); }
+    .vector-tools { padding:12px 9px; overflow:auto; border-right:1px solid var(--line); }
+    .vector-tool { width:100%; padding:8px 9px; margin:2px 0; border:0; border-radius:6px; color:#5d7185; background:transparent; text-align:left; font-size:11px; cursor:pointer; }
+    .vector-tool:hover { background:#f2f7fb; }
+    .vector-tool.active { color:#2473b7; background:#e8f3fc; font-weight:750; }
+    .vector-tool small { float:right; color:#9aa8b5; }
+    .vector-center { min-width:0; display:flex; flex-direction:column; background:#eef2f5; }
+    .vector-toolbar { min-height:42px; display:flex; align-items:center; flex-wrap:wrap; gap:5px; padding:5px 8px; border-bottom:1px solid var(--line); background:#fff; }
+    .vector-toolbar .button { min-height:29px; padding:0 9px; font-size:10px; }
+    .vector-canvas-wrap { min-height:0; flex:1; padding:10px; }
+    #geometrySvg { width:100%; height:100%; display:block; border:1px solid #d5dfe8; background:#fff; touch-action:none; }
+    #geometrySvg[data-tool="select"],#geometrySvg[data-tool="move"] { cursor:default; }
+    #geometrySvg[data-tool="rectangle"],#geometrySvg[data-tool="square"],#geometrySvg[data-tool="triangle"],#geometrySvg[data-tool="polygon"],#geometrySvg[data-tool="line"] { cursor:crosshair; }
+    .geometry-face { cursor:move; vector-effect:non-scaling-stroke; }
+    .geometry-number { font:700 18px ui-sans-serif,system-ui,sans-serif; fill:#28445a; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+    .geometry-name { font:500 10px ui-sans-serif,system-ui,sans-serif; fill:#50677a; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+    .selection-box { fill:none; stroke:#2984cc; stroke-width:1.5; stroke-dasharray:5 3; vector-effect:non-scaling-stroke; pointer-events:none; }
+    .transform-handle { fill:#fff; stroke:#237dbf; stroke-width:1.5; vector-effect:non-scaling-stroke; cursor:nwse-resize; }
+    .rotate-handle { fill:#4b93d4; stroke:#fff; stroke-width:2; vector-effect:non-scaling-stroke; cursor:grab; }
+    .draw-status { min-height:26px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:3px 10px; color:#78899a; background:#fff; border-top:1px solid var(--line); font-size:10px; }
+    .object-panel { min-width:0; display:flex; flex-direction:column; overflow:auto; border-left:1px solid var(--line); background:#fff; }
+    .panel-section { padding:11px; border-bottom:1px solid #e8edf1; }
+    .panel-section h3 { margin:0 0 8px; color:#41566a; font-size:11px; }
+    #objectList { display:flex; flex-direction:column; gap:3px; max-height:200px; overflow:auto; }
+    .object-row { display:grid; grid-template-columns:23px minmax(0,1fr) 23px; align-items:center; gap:4px; padding:4px; border:1px solid transparent; border-radius:5px; color:#5b6e80; font-size:10px; }
+    .object-row.selected { border-color:#b9d8ef; background:#eef7fd; color:#286f9f; }
+    .object-row button { width:22px; height:22px; padding:0; border:0; border-radius:4px; color:#73869a; background:transparent; cursor:pointer; }
+    .object-row button:hover { background:#e9f1f6; }
+    .object-row .object-name { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; cursor:pointer; }
+    .property-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .property-grid label { display:flex; flex-direction:column; gap:3px; color:#8291a0; font-size:9px; }
+    .property-grid input,.property-grid select { width:100%; min-width:0; height:27px; padding:3px 5px; border:1px solid #d9e2e9; border-radius:4px; color:#405367; background:#fff; font-size:11px; }
+    .property-grid .wide { grid-column:1/-1; }
+    .inspector-text { color:#6c7e90; font-size:10px; line-height:1.45; white-space:pre-line; }
+    .inspector-text strong { color:#376f9d; }
+    .snap-control { display:flex; align-items:center; gap:5px; margin-left:auto; color:#75889a; font-size:10px; }
+    .snap-control input { accent-color:#438fd4; }
+    .vector-tools .tool-setting { margin:10px 4px; }
     #drawingCanvas { width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; }
     .hint { color:#8392a2; }
     .toast { position:fixed; left:50%; bottom:24px; z-index:20; padding:10px 15px; transform:translate(-50%,12px); border-radius:7px; color:#fff; background:#35485b; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.2s; font-size:12px; }
@@ -159,10 +198,15 @@
       .fold-info { display:grid; grid-template-columns:repeat(2,1fr); gap:0 10px; }
       .fold-info h3 { grid-column:1/-1; }
       .fold-stage { min-height:290px; }
+      .advanced-editor { height:auto; min-height:calc(100vh - 190px); grid-template-columns:58px minmax(0,1fr); }
+      .vector-tools { padding:8px 4px; }
+      .vector-tool { padding:9px 2px; font-size:0; text-align:center; }
+      .vector-tool::first-letter { font-size:14px; }
+      .object-panel { grid-column:1/-1; max-height:245px; border-left:0; border-top:1px solid var(--line); }
     }
     @media print {
       body { background:#fff; }
-      .topbar,.sidebar,.page-heading,.toast,.modal,footer,.canvas-toolbar,.tools { display:none !important; }
+      .topbar,.sidebar,.page-heading,.toast,.modal,footer,.canvas-toolbar,.tools,.draw-actions,.vector-tools,.vector-toolbar,.object-panel,.draw-status { display:none !important; }
       .layout { display:block; min-height:0; }
       main { padding:0; }
       #homeView { display:none !important; }
@@ -171,6 +215,10 @@
       .canvas-area { height:95vh; padding:0; }
       .canvas-shell { border:0; }
       #drawingCanvas { object-fit:contain; }
+      .advanced-editor { height:95vh; min-height:0; display:block; border:0; box-shadow:none; }
+      .vector-center { height:95vh; }
+      .vector-canvas-wrap { padding:0; }
+      #geometrySvg { border:0; }
     }
   </style>
 </head>
@@ -213,26 +261,50 @@
       <section id="drawView" class="hidden">
         <div class="page-heading editor-head">
           <div class="title-block"><p class="page-kicker">Workspace / Draw it</p><h1>Draw it</h1></div>
-          <div class="editor-actions"><button class="button" id="exportPdf">⇩ &nbsp;Save as PDF</button><button class="button primary" id="show3d">◇ &nbsp;Show 3D result</button></div>
+          <div class="draw-actions"><button class="button" id="exportPdf">⇩ PDF</button><button class="button" id="newProject">New</button><button class="button" id="openProject">Open</button><button class="button" id="saveProject">Save</button><button class="button" id="exportJson">JSON</button><button class="button" id="exportSvg">SVG</button><button class="button" id="exportPng">PNG</button><button class="button primary" id="analyzeGeometry">Analyze</button><button class="button primary" id="show3d">◇ Preview 3D</button><input id="projectFile" type="file" accept="application/json,.json" hidden></div>
         </div>
-        <div class="editor">
-          <aside class="tools" aria-label="Daftar alat gambar">
+        <div class="advanced-editor">
+          <aside class="vector-tools" aria-label="Alat geometri">
             <div class="tools-title">Tools</div>
-            <button class="tool active" data-tool="pencil" title="Pensil"><span class="tool-icon">✎</span>Pensil</button>
-            <button class="tool" data-tool="line" title="Garis"><span class="tool-icon">╱</span>Garis</button>
-            <button class="tool" data-tool="rect" title="Persegi"><span class="tool-icon">▱</span>Persegi</button>
-            <button class="tool" data-tool="circle" title="Lingkaran"><span class="tool-icon">◯</span>Lingkaran</button>
-            <button class="tool" data-tool="eraser" title="Penghapus"><span class="tool-icon">▰</span>Penghapus</button>
+            <button class="vector-tool active" data-editor-tool="select" title="Select (V)">↖ Select <small>V</small></button>
+            <button class="vector-tool" data-editor-tool="move" title="Move (M)">✥ Move <small>M</small></button>
+            <button class="vector-tool" data-editor-tool="rectangle" title="Rectangle">▭ Rectangle</button>
+            <button class="vector-tool" data-editor-tool="square" title="Square">□ Square</button>
+            <button class="vector-tool" data-editor-tool="triangle" title="Triangle">△ Triangle</button>
+            <button class="vector-tool" data-editor-tool="polygon" title="Polygon; press Enter to finish">⬠ Polygon</button>
+            <button class="vector-tool" data-editor-tool="line" title="Line">╱ Line</button>
+            <button class="vector-tool" data-editor-tool="rotate" title="Rotate">⟳ Rotate</button>
+            <button class="vector-tool" data-editor-tool="duplicate" title="Duplicate">▣ Duplicate</button>
+            <button class="vector-tool" data-editor-tool="delete" title="Delete">⌫ Delete</button>
+            <button class="vector-tool" data-editor-tool="eraser" title="Eraser">◩ Eraser</button>
             <div class="tool-divider"></div>
-            <div class="tool-setting"><label for="colorPicker">Warna</label><input id="colorPicker" type="color" value="#3386cf"></div>
-            <div class="tool-setting"><label for="sizePicker">Ukuran <span id="sizeValue">4</span></label><input id="sizePicker" type="range" min="1" max="24" value="4"></div>
-            <button class="tool" id="clearCanvas" title="Bersihkan kanvas"><span class="tool-icon">⌫</span>Bersihkan</button>
+            <div class="tool-setting"><label for="vectorFill">Fill</label><input id="vectorFill" type="color" value="#b9dcf5"></div>
+            <div class="tool-setting"><label for="vectorStroke">Outline</label><input id="vectorStroke" type="color" value="#377ba8"></div>
           </aside>
-          <div class="canvas-area">
-            <div class="canvas-toolbar"><span>Lembar kerja 2D</span><span class="hint">Pilih alat lalu mulai menggambar</span></div>
-            <div class="canvas-shell"><canvas id="drawingCanvas" aria-label="Kanvas gambar 2D"></canvas></div>
+          <div class="vector-center">
+            <div class="vector-toolbar">
+              <button class="button" id="undoGeometry" title="Undo (Ctrl+Z)">↶</button><button class="button" id="redoGeometry" title="Redo (Ctrl+Y)">↷</button>
+              <button class="button" id="zoomOut">−</button><button class="button" id="zoomIn">+</button><button class="button" id="fitGeometry">Fit</button>
+              <button class="button" id="bringFront">Bring front</button><button class="button" id="sendBack">Send back</button>
+              <label class="snap-control"><input id="snapGrid" type="checkbox" checked> Snap 25</label>
+            </div>
+            <div class="vector-canvas-wrap"><svg id="geometrySvg" viewBox="0 0 1000 680" data-tool="select" aria-label="Draw It vector geometry canvas">
+              <defs><pattern id="geometryGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M 25 0 L 0 0 0 25" fill="none" stroke="#e8eef3" stroke-width="1"/></pattern></defs>
+              <rect width="1000" height="680" fill="#fff"/><g id="geometryWorld"><rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#geometryGrid)" pointer-events="none"/><g id="geometryFaces"></g><g id="geometryOverlay"></g></g>
+            </svg></div>
+            <div class="draw-status"><span id="cursorStatus">x: 0 · y: 0</span><span id="selectionStatus">No selection</span><span id="zoomStatus">100%</span><span id="geometryStatus">Geometry ready</span></div>
           </div>
+          <aside class="object-panel" aria-label="Object Manager and Geometry Inspector">
+            <section class="panel-section"><h3>Object Manager</h3><div id="objectList"></div><div class="vector-toolbar"><button class="button" id="showAllObjects">Show all</button><button class="button" id="unlockAllObjects">Unlock all</button></div></section>
+            <section class="panel-section"><h3>Object Properties</h3><div id="propertyEmpty" class="inspector-text">Select a face to edit its properties.</div><div id="propertyForm" class="property-grid hidden">
+              <label class="wide">Name<input id="propName" type="text"></label><label>Face #<input id="propNumber" type="number" min="1"></label><label>Type<select id="propType"><option value="polygon">Polygon</option><option value="rectangle">Rectangle</option><option value="square">Square</option><option value="triangle">Triangle</option><option value="line">Line</option></select></label>
+              <label>X<input id="propX" type="number" step="1"></label><label>Y<input id="propY" type="number" step="1"></label><label>Width<input id="propWidth" type="number" min="5" step="1"></label><label>Height<input id="propHeight" type="number" min="5" step="1"></label>
+              <label>Rotation °<input id="propRotation" type="number" step="1"></label><label>Stroke px<input id="propStrokeWidth" type="number" min="0" step="0.5"></label><label>Fill<input id="propFill" type="color"></label><label>Outline<input id="propStroke" type="color"></label>
+            </div></section>
+            <section class="panel-section"><h3>Geometry Inspector</h3><label class="property-grid">Tolerance<input id="geometryTolerance" type="number" min="0.001" max="10" step="0.001" value="0.01"></label><div id="geometryReport" class="inspector-text">Select Analyze to inspect faces, edges, and adjacency.</div></section>
+          </aside>
         </div>
+        <div class="hidden" aria-hidden="true"><input id="colorPicker" type="color" value="#3386cf"><input id="sizePicker" type="range" min="1" max="24" value="4"><span id="sizeValue">4</span><button id="clearCanvas"></button><canvas id="drawingCanvas"></canvas></div>
       </section>
 
       <section id="netsView" class="hidden">
@@ -411,9 +483,12 @@
       model.innerHTML = '<div class="model-side"></div><div class="model-face"><img id="modelTexture" alt="Tekstur sketsa pada bentuk 3D"><span class="model-empty">Gambar sesuatu di kanvas untuk melihatnya di sini.</span></div>';
       const modelTexture = model.querySelector('#modelTexture');
       const modelEmpty = model.querySelector('.model-empty');
-      if (hasInk) { modelTexture.src = canvas.toDataURL('image/png'); modelEmpty.classList.add('hidden'); }
+      const vectorPreview=window.geometryEditor?.faces?.length?window.geometryEditor.exportDataUrl():null;
+      if(vectorPreview){modelTexture.src=vectorPreview;modelEmpty.classList.add('hidden');}
+      else if(hasInk){modelTexture.src=canvas.toDataURL('image/png');modelEmpty.classList.add('hidden');}
       else modelTexture.classList.add('hidden');
-      modelHint.textContent = 'Seret pratinjau ke kiri atau kanan untuk memutar objek.';
+      document.getElementById('modelTitle').textContent='Artwork preview';
+      modelHint.textContent=vectorPreview?'Vector artwork on a 3D panel. Custom solid prediction is still unverified.':'Draw a face first, then open this artwork preview.';
       modal.classList.add('open');
     });
     function closeModal() { modal.classList.remove('open'); }
@@ -441,6 +516,170 @@
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // Draw It data is the source of truth for the vector canvas, object manager,
+    // project files, geometry analysis, and the existing 3D preview texture.
+    const geometrySvg=document.getElementById('geometrySvg'),geometryWorld=document.getElementById('geometryWorld');
+    const geometryFaces=document.getElementById('geometryFaces'),geometryOverlay=document.getElementById('geometryOverlay');
+    const objectList=document.getElementById('objectList'),geometryReport=document.getElementById('geometryReport');
+    const fillInput=document.getElementById('vectorFill'),strokeInput=document.getElementById('vectorStroke');
+    const geometryState={faces:[],selected:new Set(),tool:'select',zoom:1,panX:0,panY:0,snap:true,grid:25,polygonPoints:[],drag:null,preview:null,space:false};
+    const undoStack=[],redoStack=[];let nextFaceId=1,lastAnalysis=null,geometryClipboard=[];
+    const baseVertices={rectangle:[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]],square:[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]],triangle:[[0,-.5],[.5,.5],[-.5,.5]],line:[[-.5,0],[.5,0]]};
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const cloneFaces=faces=>JSON.parse(JSON.stringify(faces));
+    function snapshot(){return {faces:cloneFaces(geometryState.faces),nextFaceId};}
+    function checkpoint(){undoStack.push(snapshot());if(undoStack.length>100)undoStack.shift();redoStack.length=0;}
+    function restore(data){geometryState.faces=cloneFaces(data.faces);nextFaceId=data.nextFaceId;geometryState.selected.clear();renderEditor();}
+    function undo(){if(!undoStack.length)return;redoStack.push(snapshot());restore(undoStack.pop());showToast('Undo');}
+    function redo(){if(!redoStack.length)return;undoStack.push(snapshot());restore(redoStack.pop());showToast('Redo');}
+    function getFace(id){return geometryState.faces.find(f=>f.id===id);}
+    function snap(v){return geometryState.snap?Math.round(v/geometryState.grid)*geometryState.grid:v;}
+    function localToWorld(face,p){const x=p[0]*face.width,y=p[1]*face.height,a=face.rotation*Math.PI/180;return [face.position.x+x*Math.cos(a)-y*Math.sin(a),face.position.y+x*Math.sin(a)+y*Math.cos(a)];}
+    function worldToLocal(face,p){const dx=p[0]-face.position.x,dy=p[1]-face.position.y,a=-face.rotation*Math.PI/180;return [(dx*Math.cos(a)-dy*Math.sin(a))/face.width,(dx*Math.sin(a)+dy*Math.cos(a))/face.height];}
+    function nextNumber(){return Math.max(0,...geometryState.faces.map(f=>Number(f.faceNumber)||0))+1;}
+    function makeFace(type,x,y,w,h,vertices,name){return {id:`face-${nextFaceId++}`,name:name||`${type[0].toUpperCase()+type.slice(1)} ${nextFaceId-1}`,faceNumber:nextNumber(),type,vertices:vertices||baseVertices[type]||baseVertices.rectangle,position:{x,y},width:Math.max(5,w),height:Math.max(5,h),rotation:0,fillColor:fillInput.value,strokeColor:strokeInput.value,strokeWidth:2,visible:true,locked:false,layerOrder:Math.max(0,...geometryState.faces.map(f=>f.layerOrder))+1};}
+    function updateWorldTransform(){geometryWorld.setAttribute('transform',`translate(${geometryState.panX} ${geometryState.panY}) scale(${geometryState.zoom})`);document.getElementById('zoomStatus').textContent=`${Math.round(geometryState.zoom*100)}%`;}
+    function renderEditor(){
+      updateWorldTransform();geometryFaces.innerHTML='';geometryOverlay.innerHTML='';
+      const ordered=[...geometryState.faces].filter(f=>f.visible).sort((a,b)=>a.layerOrder-b.layerOrder);
+      for(const face of ordered){
+        const selected=geometryState.selected.has(face.id),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.dataset.faceId=face.id;g.setAttribute('transform',`translate(${face.position.x} ${face.position.y}) rotate(${face.rotation})`);g.style.opacity=face.opacity??1;
+        const inner=document.createElementNS('http://www.w3.org/2000/svg','g');inner.setAttribute('transform',`scale(${face.width} ${face.height})`);
+        const shape=document.createElementNS('http://www.w3.org/2000/svg',face.type==='line'?'polyline':'polygon');shape.setAttribute('points',face.vertices.map(p=>p.join(',')).join(' '));shape.setAttribute('class','geometry-face');shape.setAttribute('fill',face.type==='line'?'none':face.fillColor);shape.setAttribute('stroke',face.strokeColor);shape.setAttribute('stroke-width',String(face.strokeWidth));shape.setAttribute('stroke-linejoin','round');shape.setAttribute('stroke-linecap','round');shape.setAttribute('vector-effect','non-scaling-stroke');inner.appendChild(shape);g.appendChild(inner);
+        if(face.type!=='line'){
+          const num=document.createElementNS('http://www.w3.org/2000/svg','text');num.setAttribute('x','0');num.setAttribute('y','-0.03');num.setAttribute('class','geometry-number');num.setAttribute('font-size',String(18/geometryState.zoom));num.textContent=String(face.faceNumber);g.appendChild(num);
+          const label=document.createElementNS('http://www.w3.org/2000/svg','text');label.setAttribute('x','0');label.setAttribute('y',String(14/geometryState.zoom));label.setAttribute('class','geometry-name');label.setAttribute('font-size',String(10/geometryState.zoom));label.textContent=face.name;g.appendChild(label);
+        }
+        if(selected){
+          const box=document.createElementNS('http://www.w3.org/2000/svg','rect');box.setAttribute('x',String(-face.width/2));box.setAttribute('y',String(-face.height/2));box.setAttribute('width',String(face.width));box.setAttribute('height',String(face.height));box.setAttribute('class','selection-box');g.appendChild(box);
+          const hs=8/geometryState.zoom,points={nw:[-face.width/2,-face.height/2],n:[0,-face.height/2],ne:[face.width/2,-face.height/2],e:[face.width/2,0],se:[face.width/2,face.height/2],s:[0,face.height/2],sw:[-face.width/2,face.height/2],w:[-face.width/2,0]};
+          for(const [key,p] of Object.entries(points)){const handle=document.createElementNS('http://www.w3.org/2000/svg','rect');handle.setAttribute('x',String(p[0]-hs/2));handle.setAttribute('y',String(p[1]-hs/2));handle.setAttribute('width',String(hs));handle.setAttribute('height',String(hs));handle.setAttribute('class','transform-handle');handle.dataset.handle=key;g.appendChild(handle);}
+          const rotate=document.createElementNS('http://www.w3.org/2000/svg','circle');rotate.setAttribute('cx','0');rotate.setAttribute('cy',String(-face.height/2-20/geometryState.zoom));rotate.setAttribute('r',String(6/geometryState.zoom));rotate.setAttribute('class','rotate-handle');rotate.dataset.handle='rotate';g.appendChild(rotate);
+        }
+        geometryFaces.appendChild(g);
+      }
+      if(geometryState.preview){const p=geometryState.preview,shape=document.createElementNS('http://www.w3.org/2000/svg',p.type==='line'?'polyline':'polygon');shape.setAttribute('points',p.points.map(v=>v.join(',')).join(' '));shape.setAttribute('fill',p.type==='line'?'none':`${fillInput.value}99`);shape.setAttribute('stroke',strokeInput.value);shape.setAttribute('stroke-width','2');shape.setAttribute('stroke-dasharray','5 4');geometryOverlay.appendChild(shape);}
+      renderObjectList();renderProperties();
+      const selected=[...geometryState.selected].map(getFace).filter(Boolean);document.getElementById('selectionStatus').textContent=selected.length?`${selected.length} selected · ${selected.map(f=>f.name).join(', ')}`:'No selection';
+      document.getElementById('geometryStatus').textContent=lastAnalysis?lastAnalysis.summary:'Geometry ready';
+    }
+    function renderObjectList(){
+      const ordered=[...geometryState.faces].sort((a,b)=>b.layerOrder-a.layerOrder);objectList.innerHTML=ordered.map(f=>`<div class="object-row ${geometryState.selected.has(f.id)?'selected':''}" data-row-id="${esc(f.id)}" draggable="true"><button data-row-action="visible" title="Toggle visibility">${f.visible?'◉':'○'}</button><span class="object-name" data-row-action="select">${String(f.faceNumber).padStart(2,'0')} · ${esc(f.name)}${f.locked?' 🔒':''}</span><button data-row-action="lock" title="Toggle lock">${f.locked?'🔒':'⌑'}</button></div>`).join('')||'<div class="inspector-text">No objects yet. Draw a face to begin.</div>';
+    }
+    function renderProperties(){
+      const face=geometryState.selected.size===1?getFace([...geometryState.selected][0]):null;document.getElementById('propertyEmpty').classList.toggle('hidden',!!face);document.getElementById('propertyForm').classList.toggle('hidden',!face);if(!face)return;
+      for(const [id,val] of [['propName',face.name],['propNumber',face.faceNumber],['propType',face.type],['propX',Math.round(face.position.x)],['propY',Math.round(face.position.y)],['propWidth',Math.round(face.width)],['propHeight',Math.round(face.height)],['propRotation',Math.round(face.rotation)],['propStrokeWidth',face.strokeWidth],['propFill',face.fillColor],['propStroke',face.strokeColor]])document.getElementById(id).value=val;
+    }
+    function svgMarkup(){const clone=geometrySvg.cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.querySelector('#geometryOverlay')?.remove();return new XMLSerializer().serializeToString(clone);}
+    function download(name,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    function exportProject(){return {format:'menjadi3d-drawit',version:1,metadata:{name:'Draw It project',savedAt:new Date().toISOString()},faces:cloneFaces(geometryState.faces)};}
+    function importProject(data){if(!data||data.format!=='menjadi3d-drawit'||!Array.isArray(data.faces)||data.faces.length>1000)throw new Error('File proyek tidak valid atau formatnya tidak didukung.');
+      const allowed=['rectangle','square','triangle','polygon','line'],ids=new Set();for(const f of data.faces){if(typeof f.id!=='string'||ids.has(f.id)||!allowed.includes(f.type)||!Array.isArray(f.vertices)||f.vertices.length<2||f.vertices.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v)))||![f.position?.x,f.position?.y,f.width,f.height,f.rotation,f.faceNumber,f.strokeWidth].every(Number.isFinite)||f.width<=0||f.height<=0||typeof f.name!=='string')throw new Error(`Objek ${f.name||f.id||''} tidak valid.`);ids.add(f.id);}
+      checkpoint();geometryState.faces=cloneFaces(data.faces);const numericIds=geometryState.faces.map(f=>Number.parseInt(String(f.id).replace(/^face-/,''),10)).filter(Number.isFinite);nextFaceId=Math.max(1,...numericIds.map(n=>n+1));geometryState.selected.clear();lastAnalysis=null;renderEditor();
+    }
+    function pointsFor(face){return face.vertices.map(p=>localToWorld(face,p));}
+    function orient(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
+    function segmentsCross(a,b,c,d){const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);return o1*o2< -1e-7&&o3*o4< -1e-7;}
+    function polygonArea(points){return Math.abs(points.reduce((s,p,i)=>s+p[0]*points[(i+1)%points.length][1]-points[(i+1)%points.length][0]*p[1],0)/2);}
+    function pointInsidePolygon(point,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j],cross=orient(a,b,point),dot=(point[0]-a[0])*(point[0]-b[0])+(point[1]-a[1])*(point[1]-b[1]);if(Math.abs(cross)<1e-7&&dot<=1e-7)return false;if(((a[1]>point[1])!==(b[1]>point[1]))&&(point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0]))inside=!inside;}return inside;}
+    function analyzeGeometry(){
+      const faces=geometryState.faces.filter(f=>f.visible),items=faces.map(face=>({face,points:pointsFor(face)})),edges=[],issues=[],overlaps=[],tolerance=Math.max(.001,Number(document.getElementById('geometryTolerance').value)||.01),nearTolerance=tolerance*10;
+      for(const item of items){const p=item.points;if(item.face.type!=='line'&&polygonArea(p)<1e-4)issues.push(`${item.face.name}: polygon area is zero.`);if(item.face.type!=='line'&&p.length>=4){for(let i=0;i<p.length;i++)for(let j=i+2;j<p.length;j++){if(i===0&&j===p.length-1)continue;if(segmentsCross(p[i],p[(i+1)%p.length],p[j],p[(j+1)%p.length]))issues.push(`${item.face.name}: self-intersecting polygon.`);}}
+        for(let i=0;i<p.length-(item.face.type==='line'?1:0);i++)edges.push({face:item.face,a:p[i],b:p[(i+1)%p.length],length:Math.hypot(p[i][0]-p[(i+1)%p.length][0],p[i][1]-p[(i+1)%p.length][1])});}
+      const adjacency=[],near=[],used=new Set();for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length;j++){const a=edges[i],b=edges[j];if(a.face.id===b.face.id)continue;const same=Math.hypot(a.a[0]-b.a[0],a.a[1]-b.a[1])<=.01&&Math.hypot(a.b[0]-b.b[0],a.b[1]-b.b[1])<=.01,reverse=Math.hypot(a.a[0]-b.b[0],a.a[1]-b.b[1])<=.01&&Math.hypot(a.b[0]-b.a[0],a.b[1]-b.a[1])<=.01;
+        const close=Math.min(Math.max(Math.hypot(a.a[0]-b.a[0],a.a[1]-b.a[1]),Math.hypot(a.b[0]-b.b[0],a.b[1]-b.b[1])),Math.max(Math.hypot(a.a[0]-b.b[0],a.a[1]-b.b[1]),Math.hypot(a.b[0]-b.a[0],a.b[1]-b.a[1])))<=nearTolerance;
+        if(same||reverse){adjacency.push({a:a.face.id,b:b.face.id,length:(a.length+b.length)/2});used.add(i);used.add(j);}else if(close)near.push(`${a.face.name} ↔ ${b.face.name} (${a.length.toFixed(1)} vs ${b.length.toFixed(1)})`);
+      }
+      for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const a=items[i],b=items[j];if(a.face.type==='line'||b.face.type==='line')continue;const duplicate=a.points.length===b.points.length&&a.points.every(p=>b.points.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<=tolerance));if(duplicate){issues.push(`Duplicate faces: ${a.face.name} and ${b.face.name}.`);continue;}let overlap=false;for(let x=0;x<a.points.length;x++)for(let y=0;y<b.points.length;y++)if(segmentsCross(a.points[x],a.points[(x+1)%a.points.length],b.points[y],b.points[(y+1)%b.points.length]))overlap=true;if(!overlap&&(pointInsidePolygon(a.points[0],b.points)||pointInsidePolygon(b.points[0],a.points)))overlap=true;if(overlap)overlaps.push(`${a.face.name} overlaps ${b.face.name}.`);}
+      const graph=new Map(faces.map(f=>[f.id,[]]));adjacency.forEach(e=>{graph.get(e.a)?.push(e.b);graph.get(e.b)?.push(e.a);});let components=0,seen=new Set();for(const face of faces){if(seen.has(face.id))continue;components++;const stack=[face.id];seen.add(face.id);while(stack.length){for(const id of graph.get(stack.pop())||[])if(!seen.has(id)){seen.add(id);stack.push(id);}}}
+      const open=edges.length-adjacency.length*2,summary=`${faces.length} face${faces.length===1?'':'s'} · ${adjacency.length} shared edges · ${components} component${components===1?'':'s'}`;
+      lastAnalysis={summary,faces:faces.length,vertices:new Set(items.flatMap(i=>i.points.map(p=>`${p[0].toFixed(2)},${p[1].toFixed(2)}`))).size,edges:edges.length,shared:adjacency,components,open,near,issues,overlaps,tolerance};
+      const lines=[`Faces: ${faces.length}`,`Unique vertices: ${lastAnalysis.vertices}`,`Edges: ${edges.length}`,`Shared edges: ${adjacency.length}`,`Unconnected edges: ${open}`,`Connected components: ${components}`,`Tolerance: ${tolerance}`,`Prediction: ${components===1&&issues.length===0&&overlaps.length===0?'Unknown — closure must be checked in 3D.':'Not ready for 3D prediction.'}`];
+      if(adjacency.length)lines.push('Adjacency:',...adjacency.map(e=>`Face ${getFace(e.a)?.faceNumber} ↔ Face ${getFace(e.b)?.faceNumber} · edge ${e.length.toFixed(1)}`));
+      if(near.length)lines.push('Near matches:',...near);if(issues.length)lines.push('Issues:',...issues);if(overlaps.length)lines.push('Overlaps:',...overlaps);if(components>1)lines.push('Suggestion: move or connect the disconnected faces.');if(open)lines.push('Suggestion: match free edge endpoints to create shared hinges.');
+      geometryReport.textContent=lines.join('\n');renderEditor();return lastAnalysis;
+    }
+    function clientToWorld(event){const pt=geometrySvg.createSVGPoint();pt.x=event.clientX;pt.y=event.clientY;const p=pt.matrixTransform(geometrySvg.getScreenCTM().inverse());return [(p.x-geometryState.panX)/geometryState.zoom,(p.y-geometryState.panY)/geometryState.zoom];}
+    function selectFace(id,additive=false){if(!additive)geometryState.selected.clear();if(id){if(additive&&geometryState.selected.has(id))geometryState.selected.delete(id);else geometryState.selected.add(id);}renderEditor();}
+    function deleteSelected(){const ids=[...geometryState.selected];if(!ids.length)return;checkpoint();geometryState.faces=geometryState.faces.filter(f=>!ids.includes(f.id));geometryState.selected.clear();lastAnalysis=null;renderEditor();}
+    function duplicateSelected(){const originals=[...geometryState.selected].map(getFace).filter(f=>f&&!f.locked);if(!originals.length)return;checkpoint();geometryState.selected.clear();for(const f of originals){const copy=JSON.parse(JSON.stringify(f));copy.id=`face-${nextFaceId++}`;copy.name=`${f.name} copy`;copy.faceNumber=nextNumber();copy.position.x+=25;copy.position.y+=25;copy.layerOrder=Math.max(0,...geometryState.faces.map(o=>o.layerOrder))+1;geometryState.faces.push(copy);geometryState.selected.add(copy.id);}lastAnalysis=null;renderEditor();}
+    function commitDraw(type,start,end){let x1=start[0],y1=start[1],x2=end[0],y2=end[1];if(geometryState.snap){x1=snap(x1);y1=snap(y1);x2=snap(x2);y2=snap(y2);}let w=Math.abs(x2-x1),h=Math.abs(y2-y1);if(type==='square'){w=h=Math.max(w,h);}if(type==='triangle')h=Math.max(20,h);if(type==='line')h=Math.max(5,h);
+      if(w<8||h<8){showToast('Shape is too small. Drag farther to create a face.');return;}
+      const cx=(x1+x2)/2,cy=(y1+y2)/2,base=type==='line'?baseVertices.line:baseVertices[type];checkpoint();const face=makeFace(type,cx,cy,w,h,base);geometryState.faces.push(face);geometryState.selected.clear();geometryState.selected.add(face.id);geometryState.preview=null;lastAnalysis=null;renderEditor();
+    }
+    function commitPolygon(points){if(points.length<3){geometryState.polygonPoints=[];geometryState.preview=null;renderEditor();showToast('A polygon needs at least 3 points.');return;}const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2,w=Math.max(8,Math.max(...xs)-Math.min(...xs)),h=Math.max(8,Math.max(...ys)-Math.min(...ys));const vertices=points.map(p=>[(p[0]-x)/w,(p[1]-y)/h]);checkpoint();const face=makeFace('polygon',x,y,w,h,vertices);geometryState.faces.push(face);geometryState.selected.clear();geometryState.selected.add(face.id);geometryState.polygonPoints=[];geometryState.preview=null;lastAnalysis=null;renderEditor();}
+    function localPointerFor(face,p,start){const dx=p[0]-start.x,dy=p[1]-start.y,a=-start.rotation*Math.PI/180;return [dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a)];}
+    function updateDrag(point){const drag=geometryState.drag;if(!drag)return;
+      if(drag.kind==='pan'){geometryState.panX=drag.panX+(point[0]-drag.start[0])*geometryState.zoom;geometryState.panY=drag.panY+(point[1]-drag.start[1])*geometryState.zoom;updateWorldTransform();return;}
+      if(drag.kind==='draw'){let end=point;if(geometryState.tool==='square'){const side=Math.max(Math.abs(point[0]-drag.start[0]),Math.abs(point[1]-drag.start[1]));end=[drag.start[0]+Math.sign(point[0]-drag.start[0])*side,drag.start[1]+Math.sign(point[1]-drag.start[1])*side];}geometryState.preview={type:geometryState.tool,points:[[drag.start[0],drag.start[1]],[end[0],drag.start[1]],end,[drag.start[0],end[1]]]};renderEditor();return;}
+      if(!drag.history){checkpoint();drag.history=true;}
+      if(drag.kind==='move'){const dx=point[0]-drag.start[0],dy=point[1]-drag.start[1];for(const item of drag.items){const face=getFace(item.id);if(face&&!face.locked){face.position.x=item.x+dx;face.position.y=item.y+dy;}}}
+      if(drag.kind==='rotate'){const face=getFace(drag.id);if(face&&!face.locked){const angle=Math.atan2(point[1]-face.position.y,point[0]-face.position.x);face.rotation=drag.rotation+(angle-drag.startAngle)*180/Math.PI;}}
+      if(drag.kind==='resize'){const face=getFace(drag.id);if(face&&!face.locked){const l=localPointerFor(face,point,drag.initial),sx=drag.sx,sy=drag.sy,anchorX=sx?-sx*drag.width/2:0,anchorY=sy?-sy*drag.height/2:0;let newW=sx?Math.max(8,Math.abs(l[0]-anchorX)):drag.width,newH=sy?Math.max(8,Math.abs(l[1]-anchorY)):drag.height;if(face.type==='square'){newW=newH=Math.max(newW,newH);}const centerLocal=[sx?(l[0]+anchorX)/2:0,sy?(l[1]+anchorY)/2:0],a=face.rotation*Math.PI/180;face.position={x:drag.initial.x+centerLocal[0]*Math.cos(a)-centerLocal[1]*Math.sin(a),y:drag.initial.y+centerLocal[0]*Math.sin(a)+centerLocal[1]*Math.cos(a)};face.width=newW;face.height=newH;}}
+      lastAnalysis=null;renderEditor();
+    }
+    function beginHandle(event,face,handle){if(face.locked)return;event.stopPropagation();const p=clientToWorld(event);if(handle==='rotate'){geometryState.drag={kind:'rotate',id:face.id,startAngle:Math.atan2(p[1]-face.position.y,p[0]-face.position.x),rotation:face.rotation,history:false};return;}
+      const sx=handle.includes('e')?1:handle.includes('w')?-1:0,sy=handle.includes('s')?1:handle.includes('n')?-1:0;geometryState.drag={kind:'resize',id:face.id,sx,sy,initial:{...face.position,rotation:face.rotation},width:face.width,height:face.height,history:false};}
+    function setTool(tool){geometryState.tool=tool;geometrySvg.dataset.tool=tool;document.querySelectorAll('[data-editor-tool]').forEach(b=>b.classList.toggle('active',b.dataset.editorTool===tool));if(tool==='duplicate')duplicateSelected();if(tool==='delete'||tool==='eraser')deleteSelected();}
+    geometrySvg.addEventListener('pointerdown',event=>{
+      const point=clientToWorld(event),target=event.target.closest?.('[data-face-id]'),face=target&&getFace(target.dataset.faceId),handle=event.target.dataset?.handle;
+      geometrySvg.setPointerCapture(event.pointerId);
+      if(event.button===1||geometryState.space){geometryState.drag={kind:'pan',start:point,panX:geometryState.panX,panY:geometryState.panY};return;}
+      if(geometryState.tool==='polygon'){
+        if(!geometryState.polygonPoints.length)geometryState.polygonPoints.push(point);else geometryState.polygonPoints.push(point);
+        geometryState.preview={type:'polygon',points:geometryState.polygonPoints};if(event.detail>1&&geometryState.polygonPoints.length>=3)commitPolygon(geometryState.polygonPoints);else renderEditor();return;
+      }
+      if(handle&&face){beginHandle(event,face,handle);return;}
+      if(geometryState.tool==='rectangle'||geometryState.tool==='square'||geometryState.tool==='triangle'||geometryState.tool==='line'){
+        geometryState.drag={kind:'draw',start:point};geometryState.preview={type:geometryState.tool,points:[point,point]};return;
+      }
+      if(face){
+        if(geometryState.tool==='delete'||geometryState.tool==='eraser'){selectFace(face.id);deleteSelected();return;}
+        if(geometryState.tool==='duplicate'){selectFace(face.id);duplicateSelected();return;}
+        if(event.shiftKey){selectFace(face.id,true);return;}
+        if(!geometryState.selected.has(face.id))selectFace(face.id);
+        if(face.locked){renderEditor();return;}
+        const items=[...geometryState.selected].map(id=>getFace(id)).filter(f=>f&&!f.locked).map(f=>({id:f.id,x:f.position.x,y:f.position.y}));
+        if(geometryState.tool==='rotate')geometryState.drag={kind:'rotate',id:face.id,startAngle:Math.atan2(point[1]-face.position.y,point[0]-face.position.x),rotation:face.rotation,history:false};
+        else geometryState.drag={kind:'move',id:face.id,start:point,items,history:false};
+        return;
+      }
+      if(!event.shiftKey)selectFace(null);
+      if(geometryState.tool==='move')geometryState.drag={kind:'pan',start:point,panX:geometryState.panX,panY:geometryState.panY};
+    });
+    geometrySvg.addEventListener('pointermove',event=>{const p=clientToWorld(event);document.getElementById('cursorStatus').textContent=`x: ${p[0].toFixed(0)} · y: ${p[1].toFixed(0)}`;if(geometryState.drag)updateDrag(p);});
+    geometrySvg.addEventListener('pointerup',event=>{const drag=geometryState.drag;if(drag?.kind==='draw')commitDraw(geometryState.tool,drag.start,clientToWorld(event));geometryState.drag=null;});
+    geometrySvg.addEventListener('pointercancel',()=>{geometryState.drag=null;geometryState.preview=null;renderEditor();});
+    geometrySvg.addEventListener('wheel',event=>{event.preventDefault();const point=clientToWorld(event),screen=(()=>{const p=geometrySvg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const q=p.matrixTransform(geometrySvg.getScreenCTM().inverse());return [q.x,q.y];})();const old=geometryState.zoom;geometryState.zoom=Math.max(.25,Math.min(4,old*(event.deltaY<0?1.12:.89)));geometryState.panX=screen[0]-point[0]*geometryState.zoom;geometryState.panY=screen[1]-point[1]*geometryState.zoom;renderEditor();},{passive:false});
+    geometrySvg.addEventListener('dblclick',()=>{if(geometryState.tool==='polygon'&&geometryState.polygonPoints.length>=3)commitPolygon(geometryState.polygonPoints);});
+    document.querySelectorAll('[data-editor-tool]').forEach(button=>button.addEventListener('click',()=>setTool(button.dataset.editorTool)));
+    document.getElementById('snapGrid').addEventListener('change',event=>geometryState.snap=event.target.checked);
+    document.getElementById('zoomIn').addEventListener('click',()=>{geometryState.zoom=Math.min(4,geometryState.zoom*1.2);renderEditor();});
+    document.getElementById('zoomOut').addEventListener('click',()=>{geometryState.zoom=Math.max(.25,geometryState.zoom/1.2);renderEditor();});
+    document.getElementById('fitGeometry').addEventListener('click',()=>{const visible=geometryState.faces.filter(f=>f.visible);if(!visible.length){geometryState.zoom=1;geometryState.panX=geometryState.panY=0;}else{const pts=visible.flatMap(pointsFor),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),w=Math.max(1,Math.max(...xs)-Math.min(...xs)),h=Math.max(1,Math.max(...ys)-Math.min(...ys));geometryState.zoom=Math.min(2,900/w,580/h);geometryState.panX=500-(Math.min(...xs)+Math.max(...xs))/2*geometryState.zoom;geometryState.panY=340-(Math.min(...ys)+Math.max(...ys))/2*geometryState.zoom;}renderEditor();});
+    document.getElementById('undoGeometry').addEventListener('click',undo);document.getElementById('redoGeometry').addEventListener('click',redo);
+    document.getElementById('bringFront').addEventListener('click',()=>{const selected=[...geometryState.selected].map(getFace).filter(Boolean);if(!selected.length)return;checkpoint();const max=Math.max(...geometryState.faces.map(f=>f.layerOrder));selected.forEach((f,i)=>f.layerOrder=max+i+1);renderEditor();});
+    document.getElementById('sendBack').addEventListener('click',()=>{const selected=[...geometryState.selected].map(getFace).filter(Boolean);if(!selected.length)return;checkpoint();const min=Math.min(...geometryState.faces.map(f=>f.layerOrder));selected.forEach((f,i)=>f.layerOrder=min-i-1);renderEditor();});
+    objectList.addEventListener('click',event=>{const row=event.target.closest('.object-row'),id=row?.dataset.rowId,face=getFace(id),action=event.target.dataset.rowAction;if(!face||!action)return;if(action==='select')selectFace(id);if(action==='visible'){checkpoint();face.visible=!face.visible;renderEditor();}if(action==='lock'){checkpoint();face.locked=!face.locked;renderEditor();}});
+    let draggedLayer=null;objectList.addEventListener('dragstart',event=>{draggedLayer=event.target.closest('.object-row')?.dataset.rowId;});objectList.addEventListener('dragover',event=>event.preventDefault());objectList.addEventListener('drop',event=>{event.preventDefault();const target=event.target.closest('.object-row')?.dataset.rowId,from=getFace(draggedLayer),to=getFace(target);if(!from||!to||from===to)return;checkpoint();from.layerOrder=to.layerOrder+.5;geometryState.faces.sort((a,b)=>a.layerOrder-b.layerOrder).forEach((f,i)=>f.layerOrder=i+1);renderEditor();});
+    document.getElementById('showAllObjects').addEventListener('click',()=>{checkpoint();geometryState.faces.forEach(f=>f.visible=true);renderEditor();});document.getElementById('unlockAllObjects').addEventListener('click',()=>{checkpoint();geometryState.faces.forEach(f=>f.locked=false);renderEditor();});
+    const propertyBindings={propName:['name',v=>v],propNumber:['faceNumber',Number],propX:['x',Number],propY:['y',Number],propWidth:['width',v=>Math.max(8,Number(v))],propHeight:['height',v=>Math.max(8,Number(v))],propRotation:['rotation',Number],propStrokeWidth:['strokeWidth',v=>Math.max(0,Number(v))],propFill:['fillColor',v=>v],propStroke:['strokeColor',v=>v]};
+    for(const [id,[key,parse]] of Object.entries(propertyBindings))document.getElementById(id).addEventListener('change',event=>{const face=geometryState.selected.size===1?getFace([...geometryState.selected][0]):null;if(!face)return;checkpoint();const value=parse(event.target.value);if(key==='x'||key==='y')face.position[key]=value;else face[key]=value;lastAnalysis=null;renderEditor();});
+    document.getElementById('propType').addEventListener('change',event=>{const face=getFace([...geometryState.selected][0]);if(!face)return;checkpoint();face.type=event.target.value;if(baseVertices[face.type])face.vertices=baseVertices[face.type];lastAnalysis=null;renderEditor();});
+    function performExportSvg(){download('draw-it.svg',new Blob([svgMarkup()],{type:'image/svg+xml;charset=utf-8'}));}
+    function performExportPng(){const source=svgMarkup(),img=new Image(),url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml;charset=utf-8'}));img.onload=()=>{const c=document.createElement('canvas');c.width=2000;c.height=1360;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(blob=>{download('draw-it.png',blob);URL.revokeObjectURL(url);});};img.onerror=()=>{URL.revokeObjectURL(url);showToast('PNG export failed.');};img.src=url;}
+    document.getElementById('newProject').addEventListener('click',()=>{if(geometryState.faces.length&&!confirm('Create a new project? Unsaved edits will be cleared.'))return;checkpoint();geometryState.faces=[];geometryState.selected.clear();nextFaceId=1;lastAnalysis=null;renderEditor();});
+    document.getElementById('saveProject').addEventListener('click',()=>{localStorage.setItem('menjadi3d.drawit.project',JSON.stringify(exportProject()));showToast('Project saved in this browser.');});
+    document.getElementById('openProject').addEventListener('click',()=>document.getElementById('projectFile').click());
+    document.getElementById('projectFile').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;try{importProject(JSON.parse(await file.text()));showToast('Project opened.');}catch(error){showToast(error.message||'Could not open this project.');}event.target.value='';});
+    document.getElementById('exportJson').addEventListener('click',()=>download('draw-it.json',new Blob([JSON.stringify(exportProject(),null,2)],{type:'application/json'})));
+    document.getElementById('exportSvg').addEventListener('click',performExportSvg);document.getElementById('exportPng').addEventListener('click',performExportPng);
+    document.getElementById('analyzeGeometry').addEventListener('click',()=>{const result=analyzeGeometry();showToast(result.summary);});
+    window.addEventListener('keydown',event=>{if(event.code==='Space'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){geometryState.space=true;event.preventDefault();}if(event.ctrlKey&&event.key.toLowerCase()==='z'){event.preventDefault();undo();}if(event.ctrlKey&&event.key.toLowerCase()==='y'){event.preventDefault();redo();}if(event.ctrlKey&&event.key.toLowerCase()==='a'){event.preventDefault();geometryState.selected=new Set(geometryState.faces.map(f=>f.id));renderEditor();}if(event.ctrlKey&&event.key.toLowerCase()==='c'){geometryClipboard=[...geometryState.selected].map(getFace).filter(Boolean).map(f=>JSON.parse(JSON.stringify(f)));}if(event.ctrlKey&&event.key.toLowerCase()==='v'&&geometryClipboard.length){event.preventDefault();checkpoint();geometryState.selected.clear();for(const f of geometryClipboard){const copy=JSON.parse(JSON.stringify(f));copy.id=`face-${nextFaceId++}`;copy.faceNumber=nextNumber();copy.name=`${f.name} copy`;copy.position.x+=25;copy.position.y+=25;copy.layerOrder=Math.max(0,...geometryState.faces.map(o=>o.layerOrder))+1;geometryState.faces.push(copy);geometryState.selected.add(copy.id);}renderEditor();}if(event.ctrlKey&&event.key.toLowerCase()==='d'){event.preventDefault();duplicateSelected();}if(event.key==='Delete'||event.key==='Backspace'){if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))deleteSelected();}if(event.key==='Escape'){geometryState.drag=null;geometryState.preview=null;geometryState.polygonPoints=[];renderEditor();}if(event.key==='Enter'&&geometryState.tool==='polygon'&&geometryState.polygonPoints.length>=3)commitPolygon(geometryState.polygonPoints);if(!event.ctrlKey&&!event.altKey&&!event.metaKey){if(event.key.toLowerCase()==='v')setTool('select');if(event.key.toLowerCase()==='m')setTool('move');}});
+    window.addEventListener('keyup',event=>{if(event.code==='Space')geometryState.space=false;});
+    const savedProject=localStorage.getItem('menjadi3d.drawit.project');if(savedProject){try{importProject(JSON.parse(savedProject));}catch{renderEditor();}}else renderEditor();
+    window.geometryEditor={get faces(){return geometryState.faces;},exportDataUrl(){return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup())}`;},analyze:analyzeGeometry};
 
     const foldModal = document.getElementById('foldModal');
     const stage = document.getElementById('threeStage');

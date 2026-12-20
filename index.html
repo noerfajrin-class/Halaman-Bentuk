@@ -394,25 +394,17 @@
       for (let i = 0; i < 4; i++) netFace(x + i * side, rowY, side, side, i % 2 ? '#fff' : '#fbfdff');
       netFace(x + side, y, side, side, '#fbfdff');
       netFace(x + side, rowY + side, side, side, '#fbfdff');
+      templateLayout = { kind:'cube', x, y, side, bounds:{ x, y, width:side*4, height:side*3 } };
+      // Jaring polos sesuai referensi: tanpa kuping/tab lem.
       netLine(x, rowY, x, rowY + side); netLine(x + side * 4, rowY, x + side * 4, rowY + side);
       netLine(x, rowY, x + side, rowY); netLine(x + side * 2, rowY, x + side * 4, rowY);
       netLine(x, rowY + side, x + side, rowY + side); netLine(x + side * 2, rowY + side, x + side * 4, rowY + side);
       netLine(x + side, y, x + side, y + side); netLine(x + side * 2, y, x + side * 2, y + side);
       netLine(x + side, rowY + side, x + side, rowY + side * 2); netLine(x + side * 2, rowY + side, x + side * 2, rowY + side * 2);
-      const t = Math.max(15, side * .24);
-      templateLayout = { kind:'cube', x, y, side, bounds:{ x:x-t, y:y-t, width:side*4+t*2, height:side*3+t*2 } };
-      netTab(x, rowY, x, rowY + side, -1, 0, t);
-      netTab(x + side * 4, rowY, x + side * 4, rowY + side, 1, 0, t);
-      netTab(x + side, y, x + side * 2, y, 0, -1, t);
-      netTab(x + side, rowY + side, x + side * 2, rowY + side, 0, 1, t);
-      netTab(x + side, y, x + side, y + side, -1, 0, t * .8);
-      netTab(x + side * 2, y, x + side * 2, y + side, 1, 0, t * .8);
-      netTab(x + side, rowY + side, x + side, rowY + side * 2, -1, 0, t * .8);
-      netTab(x + side * 2, rowY + side, x + side * 2, rowY + side * 2, 1, 0, t * .8);
       [1, 2, 3].forEach(i => netLine(x + side * i, rowY, x + side * i, rowY + side, '#438dc9', [6, 4]));
       netLine(x + side, y + side, x + side * 2, y + side, '#438dc9', [6, 4]);
       netLine(x + side, rowY + side, x + side * 2, rowY + side, '#438dc9', [6, 4]);
-      netCaption('Jaring kubus', 'Potong garis solid · lipat garis biru · rekatkan tab abu-abu');
+      netCaption('Jaring kubus', 'Tanpa tab lem · garis biru putus-putus = lipatan');
     }
     function drawBoxNet(width, height) {
       const a = 1.35, b = .82, c = 1.02;
@@ -501,7 +493,8 @@
       document.querySelectorAll('[data-tool]').forEach(item => item.classList.toggle('active', item.dataset.tool === 'pencil'));
       const names = { cube: 'Kubus', box: 'Balok', cylinder: 'Tabung' };
       document.querySelector('.canvas-toolbar span').textContent = 'Contoh jaring ' + names[name].toLowerCase();
-      showToast(names[name] + ' dimuat. Garis biru = lipatan, tab abu-abu = area lem.');
+      const note = name === 'cube' ? 'Garis biru putus-putus = lipatan.' : 'Tab abu-abu = area lem.';
+      showToast(names[name] + ' dimuat. ' + note);
     }
     document.querySelectorAll('[data-template]').forEach(button => button.addEventListener('click', () => loadTemplate(button.dataset.template)));
     document.querySelectorAll('[data-tool]').forEach(button => button.addEventListener('click', () => {

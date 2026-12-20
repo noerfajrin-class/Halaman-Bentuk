@@ -614,7 +614,7 @@
       if(drag.kind==='pan'){geometryState.panX=drag.panX+(point[0]-drag.start[0])*geometryState.zoom;geometryState.panY=drag.panY+(point[1]-drag.start[1])*geometryState.zoom;updateWorldTransform();return;}
       if(drag.kind==='draw'){let end=point;if(geometryState.tool==='square'){const side=Math.max(Math.abs(point[0]-drag.start[0]),Math.abs(point[1]-drag.start[1]));end=[drag.start[0]+Math.sign(point[0]-drag.start[0])*side,drag.start[1]+Math.sign(point[1]-drag.start[1])*side];}geometryState.preview={type:geometryState.tool,points:[[drag.start[0],drag.start[1]],[end[0],drag.start[1]],end,[drag.start[0],end[1]]]};renderEditor();return;}
       if(!drag.history){checkpoint();drag.history=true;}
-      if(drag.kind==='move'){const dx=point[0]-drag.start[0],dy=point[1]-drag.start[1];for(const item of drag.items){const face=getFace(item.id);if(face&&!face.locked){face.position.x=item.x+dx;face.position.y=item.y+dy;}}}
+      if(drag.kind==='move'){const dx=point[0]-drag.start[0],dy=point[1]-drag.start[1];for(const item of drag.items){const face=getFace(item.id);if(face&&!face.locked){face.position.x=geometryState.snap?snap(item.x+dx):item.x+dx;face.position.y=geometryState.snap?snap(item.y+dy):item.y+dy;}}}
       if(drag.kind==='rotate'){const face=getFace(drag.id);if(face&&!face.locked){const angle=Math.atan2(point[1]-face.position.y,point[0]-face.position.x);face.rotation=drag.rotation+(angle-drag.startAngle)*180/Math.PI;}}
       if(drag.kind==='resize'){const face=getFace(drag.id);if(face&&!face.locked){const l=localPointerFor(face,point,drag.initial),sx=drag.sx,sy=drag.sy,anchorX=sx?-sx*drag.width/2:0,anchorY=sy?-sy*drag.height/2:0;let newW=sx?Math.max(8,Math.abs(l[0]-anchorX)):drag.width,newH=sy?Math.max(8,Math.abs(l[1]-anchorY)):drag.height;if(face.type==='square'){newW=newH=Math.max(newW,newH);}const centerLocal=[sx?(l[0]+anchorX)/2:0,sy?(l[1]+anchorY)/2:0],a=face.rotation*Math.PI/180;face.position={x:drag.initial.x+centerLocal[0]*Math.cos(a)-centerLocal[1]*Math.sin(a),y:drag.initial.y+centerLocal[0]*Math.sin(a)+centerLocal[1]*Math.cos(a)};face.width=newW;face.height=newH;}}
       lastAnalysis=null;renderEditor();
@@ -627,7 +627,7 @@
       geometrySvg.setPointerCapture(event.pointerId);
       if(event.button===1||geometryState.space){geometryState.drag={kind:'pan',start:point,panX:geometryState.panX,panY:geometryState.panY};return;}
       if(geometryState.tool==='polygon'){
-        if(!geometryState.polygonPoints.length)geometryState.polygonPoints.push(point);else geometryState.polygonPoints.push(point);
+        const vertex=geometryState.snap?[snap(point[0]),snap(point[1])]:point;geometryState.polygonPoints.push(vertex);
         geometryState.preview={type:'polygon',points:geometryState.polygonPoints};if(event.detail>1&&geometryState.polygonPoints.length>=3)commitPolygon(geometryState.polygonPoints);else renderEditor();return;
       }
       if(handle&&face){beginHandle(event,face,handle);return;}

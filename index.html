@@ -523,6 +523,7 @@
       panel.className = 'fold-panel ' + extraClass;
       const left = (rect.x - bounds.x) * scale, top = (rect.y - bounds.y) * scale;
       const initialX = rect.x + rect.width / 2, initialY = rect.y + rect.height / 2;
+      panel.dataset.foldGeometry = JSON.stringify({ rect, scale });
       panel.style.left = left + 'px'; panel.style.top = top + 'px';
       panel.style.width = rect.width * scale + 'px'; panel.style.height = rect.height * scale + 'px';
       panel.style.backgroundImage = 'url("' + cropDataUrl(rect) + '")';
@@ -569,6 +570,7 @@
       model.classList.add('is-net');
       const assembly = document.createElement('div');
       assembly.className = 'fold-model';
+      assembly.dataset.bounds = JSON.stringify({ bounds, scale });
       assembly.style.width = bounds.width * scale + 'px';
       assembly.style.height = bounds.height * scale + 'px';
       const sheet = document.createElement('img');

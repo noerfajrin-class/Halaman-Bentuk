@@ -247,8 +247,8 @@
         </div>
         <div class="example-grid">
           <article class="net-card" data-example="platonic"><h2>Kubus</h2><p>6 bidang persegi. Lipat tiap sisi pada engsel rusuknya.</p><button class="button primary" data-model="cube">Buka simulator</button></article>
-          <article class="net-card" data-example="platonic"><h2>Tetrahedron</h2><p>4 bidang segitiga.</p><button class="button" disabled title="Konfigurasi lipatan sedang disiapkan">Segera hadir</button></article>
-          <article class="net-card" data-example="platonic"><h2>Octahedron</h2><p>8 bidang segitiga.</p><button class="button" disabled title="Konfigurasi lipatan sedang disiapkan">Segera hadir</button></article>
+          <article class="net-card" data-example="platonic"><h2>Tetrahedron</h2><p>4 bidang segitiga yang terlipat pada rusuk bersama.</p><button class="button primary" data-model="tetra">Buka simulator</button></article>
+          <article class="net-card" data-example="platonic"><h2>Octahedron</h2><p>8 bidang segitiga dalam jaring berantai bernomor.</p><button class="button primary" data-model="octa">Buka simulator</button></article>
           <article class="net-card" data-example="cuboid"><h2>Balok 3 × 2 × 1</h2><p>6 bidang persegi panjang dengan dimensi berbeda.</p><button class="button primary" data-model="cuboid">Buka simulator</button></article>
           <article class="net-card" data-example="prisms"><h2>Prisma segitiga</h2><p>2 bidang segitiga dan 3 sisi tegak.</p><button class="button primary" data-model="triPrism">Buka simulator</button></article>
           <article class="net-card" data-example="prisms"><h2>Prisma segi lima</h2><p>2 bidang segi lima dan 5 sisi tegak.</p><button class="button primary" data-model="pentPrism">Buka simulator</button></article>
@@ -475,6 +475,11 @@
     const polyShapes={
       triPrism:prismConfig(3,'Prisma segitiga',1,1.8),
       pentPrism:prismConfig(5,'Prisma segi lima',1,1.8),
+      tetra:{title:'Tetrahedron',kind:'poly',points:[[.8,.8,.8],[-.8,-.8,.8],[-.8,.8,-.8],[.8,-.8,-.8]],names:['Sisi 1','Sisi 2','Sisi 3','Sisi 4'],faces:[
+        {id:1,vertices:[0,1,2],parent:null},{id:2,vertices:[0,3,1],parent:1},{id:3,vertices:[0,2,3],parent:1},{id:4,vertices:[1,3,2],parent:1}]},
+      octa:{title:'Octahedron',kind:'poly',points:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],names:Array.from({length:8},(_,i)=>`Sisi ${i+1}`),faces:[
+        {id:1,vertices:[0,2,4],parent:null},{id:2,vertices:[0,2,5],parent:1},{id:3,vertices:[0,3,5],parent:2},{id:4,vertices:[0,3,4],parent:3},
+        {id:5,vertices:[1,3,4],parent:4},{id:6,vertices:[1,3,5],parent:5},{id:7,vertices:[1,2,5],parent:6},{id:8,vertices:[1,2,4],parent:7}]},
       squarePyramid:{title:'Limas segiempat',kind:'poly',points:[[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0],[0,0,1.5]],names:['Alas','Depan','Kanan','Belakang','Kiri'],faces:[
         {id:1,vertices:[0,3,2,1],parent:null},{id:2,vertices:[0,1,4],parent:1},{id:3,vertices:[1,2,4],parent:1},{id:4,vertices:[2,3,4],parent:1},{id:5,vertices:[3,0,4],parent:1}]},
       triPyramid:{title:'Limas segitiga',kind:'poly',points:[[0,1,0],[-.866,-.5,0],[.866,-.5,0],[0,0,.98]],names:['Alas','Depan','Kanan','Kiri'],faces:[
@@ -531,15 +536,28 @@
     const rotate2=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a)];
     function preparePoly(shape){
       const points=shape.points.map(p=>new THREE.Vector3(...p));
+      const solidCenter=points.reduce((s,p)=>s.add(p),new THREE.Vector3()).multiplyScalar(1/points.length);
       for(const face of shape.faces){
         const center=face.vertices.reduce((s,id)=>s.add(points[id]),new THREE.Vector3()).multiplyScalar(1/face.vertices.length);
-        const normal=points[face.vertices[1]].clone().sub(points[face.vertices[0]]).cross(points[face.vertices[2]].clone().sub(points[face.vertices[0]])).normalize();
+        let normal=points[face.vertices[1]].clone().sub(points[face.vertices[0]]).cross(points[face.vertices[2]].clone().sub(points[face.vertices[0]])).normalize();
+        if(normal.dot(center.clone().sub(solidCenter))<0){face.vertices.reverse();normal.negate();}
         const u=points[face.vertices[1]].clone().sub(points[face.vertices[0]]).normalize(),v=normal.clone().cross(u).normalize();
         face.center=center;face.normal=normal;face.u=u;face.v=v;
         face.local=new Map(face.vertices.map(id=>{const delta=points[id].clone().sub(center);return [id,[delta.dot(u),delta.dot(v)]];}));
       }
-      const solidCenter=points.reduce((s,p)=>s.add(p),new THREE.Vector3()).multiplyScalar(1/points.length);
       return {points,solidCenter};
+    }
+    function flatNetHasOverlap(faces){
+      const polygons=faces.map(face=>face.vertices.map(id=>{const p=rotate2(face.local.get(id),face.flatAngle);return [p[0]+face.flatCenter[0],p[1]+face.flatCenter[1]];}));
+      function separated(a,b,axis){const proj=poly=>poly.map(p=>p[0]*axis[0]+p[1]*axis[1]),pa=proj(a),pb=proj(b);return Math.min(Math.max(...pa),Math.max(...pb))-Math.max(Math.min(...pa),Math.min(...pb))<=1e-5;}
+      for(let i=0;i<polygons.length;i++)for(let j=i+1;j<polygons.length;j++){
+        let apart=false;
+        for(const polygon of [polygons[i],polygons[j]])for(let k=0;k<polygon.length;k++){
+          const p=polygon[k],q=polygon[(k+1)%polygon.length],dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy);if(separated(polygons[i],polygons[j],[-dy/len,dx/len]))apart=true;
+        }
+        if(!apart)return [i+1,j+1];
+      }
+      return null;
     }
     function makePolyMesh(face){
       const coords=face.vertices.map(id=>face.local.get(id)),shape2=new THREE.Shape();shape2.moveTo(...coords[0]);
@@ -587,6 +605,7 @@
         const node={pivot,panel,face,index:face.id-1,axis:'x',angle:face.foldAngle,qZ:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),parentEdge),vertexIds:face.vertices,width:0,height:0};
         panels.push(node);faceNodes.push(node);built.set(face.id,face);
       }
+      const overlap=flatNetHasOverlap(active.faces);if(overlap)throw new Error(`Jaring ${active.title} bertumpuk antara bidang ${overlap[0]} dan ${overlap[1]}.`);
       panels.sort((a,b)=>a.index-b.index);faceNodes.sort((a,b)=>a.index-b.index);
       active.counts=[active.faces.length, new Set(active.faces.flatMap(f=>f.vertices.map((id,i)=>[id,f.vertices[(i+1)%f.vertices.length]].sort((a,b)=>a-b).join('-')))).size,points.length];
       active.frame={rootCenter,ru,rv,rn,solidCenter};

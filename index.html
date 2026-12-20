@@ -104,12 +104,21 @@
     .fold-model { position:relative; flex:none; transform-style:preserve-3d; }
     .fold-sheet { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; transform:translateZ(-1px); opacity:1; transition:opacity .48s ease .18s; }
     .fold-panel { position:absolute; display:block; overflow:hidden; border:1px solid #557c9e; background-color:#fff; background-position:center; background-size:100% 100%; background-repeat:no-repeat; opacity:.02; transform-style:preserve-3d; backface-visibility:visible; transition:transform 1.35s cubic-bezier(.2,.75,.2,1), opacity .25s ease; box-shadow:0 1px 5px #456d8d18; }
-    .fold-model.is-folded .fold-sheet { opacity:0; }
-    .fold-model.is-folded .fold-panel { opacity:1; transform:var(--fold-transform); }
+    .fold-model[data-step="1"] .fold-sheet { opacity:.72; }
+    .fold-model[data-step="2"] .fold-sheet { opacity:.42; }
+    .fold-model[data-step="3"] .fold-sheet,.fold-model[data-step="4"] .fold-sheet { opacity:0; }
+    .fold-model[data-step] .fold-panel { opacity:.03; }
+    .fold-model[data-step] .fold-panel.is-folded { opacity:1; transform:var(--fold-transform); }
     .fold-panel.cap { border-radius:50%; }
     .fold-panel.segment { border-width:1px; }
-    .model.is-net:has(.fold-model.is-folded) { --rx:18deg; --ry:-22deg; }
+    .model.is-net:has(.fold-model[data-step="2"]) { --rx:18deg; --ry:-22deg; }
     .model-help { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; margin:12px 0 0; color:#7d8b99; font-size:11px; text-align:center; }
+    .fold-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:12px; }
+    .fold-controls .button { min-height:32px; }
+    .fold-step-label { min-width:150px; color:#66798c; font-size:11px; text-align:center; }
+    .fold-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:7px; margin-top:12px; }
+    .fold-controls .button { min-height:32px; }
+    .fold-step-label { min-width:150px; color:#66798c; font-size:11px; text-align:center; }
     .model-side { position:absolute; inset:0; transform:translateZ(-24px); border:1px solid #4f84b6; border-radius:2px; background:#77aada; box-shadow:14px 12px 0 #507fac; }
     .model-face { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; transform:translateZ(25px); border:1px solid #7ca8cc; background:#fff; box-shadow:0 15px 28px #53779724; }
     #modelTexture { width:100%; height:100%; object-fit:contain; }
@@ -240,7 +249,8 @@
       <div class="model-stage" id="modelStage" aria-label="Seret untuk memutar objek 3D">
         <div class="model" id="model"></div>
       </div>
-      <div class="model-help"><span id="modelHint">Seret pratinjau ke kiri atau kanan untuk memutar objek.</span><button class="button hidden" id="replayFold">↻ &nbsp;Ulangi lipatan</button></div>
+      <div class="model-help"><span id="modelHint">Seret pratinjau ke kiri atau kanan untuk memutar objek.</span></div>
+      <div class="fold-controls hidden" id="foldControls"><button class="button" id="prevFold">← Sebelumnya</button><span class="fold-step-label" id="foldStepLabel">Siap melipat</span><button class="button primary" id="nextFold">Langkah berikutnya →</button><button class="button" id="replayFold">↻ Ulangi</button></div>
     </div>
   </div>
   <div class="toast" id="toast" role="status"></div>
@@ -528,7 +538,7 @@
       panel.style.backgroundImage = 'url("' + cropDataUrl(rect) + '")';
       panel.style.setProperty('--fold-transform',
         'translate3d(' + ((target.x - initialX) * scale) + 'px,' + ((target.y - initialY) * scale) + 'px,' + (target.z * scale) + 'px) ' + rotation);
-      panel.style.transitionDelay = Math.min(order * 35, 760) + 'ms';
+      panel.style.transitionDelay = Math.min(order * 22, 350) + 'ms';
       container.appendChild(panel);
       return panel;
     }
@@ -575,10 +585,11 @@
       sheet.className = 'fold-sheet'; sheet.alt = 'Jaring 2D dengan garis potong, lipat, dan tab lem';
       sheet.src = cropDataUrl(bounds);
       assembly.appendChild(sheet);
+      const panels = [];
       if (layout.kind === 'cube') {
-        cubeFaces(layout).forEach((face, index) => addFoldPanel(assembly, face.rect, bounds, scale, face.target, face.rotation, '', index));
+        cubeFaces(layout).forEach((face, index) => panels.push({ panel:addFoldPanel(assembly, face.rect, bounds, scale, face.target, face.rotation, '', index), step:index === 0 ? 0 : (index < 4 ? 1 : 2) }));
       } else if (layout.kind === 'box') {
-        boxFaces(layout).forEach((face, index) => addFoldPanel(assembly, face.rect, bounds, scale, face.target, face.rotation, '', index));
+        boxFaces(layout).forEach((face, index) => panels.push({ panel:addFoldPanel(assembly, face.rect, bounds, scale, face.target, face.rotation, '', index), step:index < 4 ? 1 : 2 }));
       } else if (layout.kind === 'cylinder') {
         const { x, rectY, rectW, rectH, radius, cx, centers } = layout;
         const centerX = (x + bounds.width / 2);
@@ -588,32 +599,38 @@
           const theta = (i + .5) / count * Math.PI * 2;
           const rect = {x:x+i*segmentWidth,y:rectY,width:segmentWidth,height:rectH};
           const target = {x:centerX+radius*Math.sin(theta),y:centerY,z:radius*Math.cos(theta)};
-          addFoldPanel(assembly, rect, bounds, scale, target, 'rotateY(' + (theta * 180 / Math.PI) + 'deg)', 'segment', i);
+          panels.push({ panel:addFoldPanel(assembly, rect, bounds, scale, target, 'rotateY(' + (theta * 180 / Math.PI) + 'deg)', 'segment', i), step:1 });
         }
         const capTargetYs = [centerY - rectH/2, centerY + rectH/2];
         centers.forEach((cy, index) => {
           const rect = {x:cx-radius,y:cy-radius,width:radius*2,height:radius*2};
           const target = {x:centerX,y:capTargetYs[index],z:0};
-          addFoldPanel(assembly, rect, bounds, scale, target, 'rotateX(' + (index === 0 ? '90deg' : '-90deg') + ')', 'cap', count + index);
+          panels.push({ panel:addFoldPanel(assembly, rect, bounds, scale, target, 'rotateX(' + (index === 0 ? '90deg' : '-90deg') + ')', 'cap', count + index), step:2 });
         });
       }
       model.appendChild(assembly);
       model.style.setProperty('--rx', '0deg'); model.style.setProperty('--ry', '0deg');
-      modelHint.textContent = 'Pola 2D melipat menjadi bentuk 3D. Seret untuk memutar hasilnya.';
-      replayFold.classList.remove('hidden');
+      assembly.dataset.step = '0'; assembly.dataset.maxStep = '2';
+      panels.forEach(({panel,step}) => { panel.dataset.step = String(step); });
+      modelHint.textContent = 'Ikuti tahap lipatan sesuai garis dan tab lem pada referensi jaring.';
+      foldControls.classList.remove('hidden');
+      setFoldStep(assembly, 0);
       return assembly;
     }
-    function playFoldAnimation(assembly) {
+    const foldControls = document.getElementById('foldControls');
+    const foldStepLabel = document.getElementById('foldStepLabel');
+    const stepLabels = ['Jaring 2D siap dilipat', 'Lipat sisi-sisi menjadi dinding', 'Lipat alas dan tutup, lalu rekatkan tab'];
+    function setFoldStep(assembly, step) {
       if (!assembly) return;
-      assembly.classList.remove('is-folded');
-      rotationX = 0; rotationY = 0;
-      model.style.setProperty('--rx', '0deg'); model.style.setProperty('--ry', '0deg');
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        assembly.classList.add('is-folded');
-        rotationX = 18; rotationY = -22;
-        model.style.setProperty('--rx', '18deg'); model.style.setProperty('--ry', '-22deg');
-      }));
+      const current = Math.max(0, Math.min(Number(assembly.dataset.maxStep || 2), step));
+      assembly.dataset.step = String(current);
+      assembly.querySelectorAll('.fold-panel').forEach(panel => panel.classList.toggle('is-folded', Number(panel.dataset.step) <= current));
+      foldStepLabel.textContent = 'Langkah ' + current + ' dari 2 · ' + stepLabels[current];
+      document.getElementById('prevFold').disabled = current === 0;
+      document.getElementById('nextFold').disabled = current >= Number(assembly.dataset.maxStep || 2);
+      document.getElementById('nextFold').textContent = current >= Number(assembly.dataset.maxStep || 2) ? 'Selesai' : 'Langkah berikutnya →';
     }
+    function playFoldAnimation(assembly) { setFoldStep(assembly, 0); rotationX = 8; rotationY = -12; model.style.setProperty('--rx', '8deg'); model.style.setProperty('--ry', '-12deg'); }
     document.getElementById('show3d').addEventListener('click', () => {
       if (activeTemplate && templateLayout) {
         modal.classList.add('open');
@@ -629,10 +646,12 @@
         if (hasInk) { modelTexture.src = canvas.toDataURL('image/png'); modelEmpty.classList.add('hidden'); }
         else modelTexture.classList.add('hidden');
         modelHint.textContent = 'Seret pratinjau ke kiri atau kanan untuk memutar objek.';
-        replayFold.classList.add('hidden');
+        foldControls.classList.add('hidden');
         modal.classList.add('open');
       }
     });
+    document.getElementById('nextFold').addEventListener('click', () => setFoldStep(model.querySelector('.fold-model'), Number(model.querySelector('.fold-model')?.dataset.step || 0) + 1));
+    document.getElementById('prevFold').addEventListener('click', () => setFoldStep(model.querySelector('.fold-model'), Number(model.querySelector('.fold-model')?.dataset.step || 0) - 1));
     replayFold.addEventListener('click', () => playFoldAnimation(model.querySelector('.fold-model')));
     function closeModal() { modal.classList.remove('open'); }
     document.getElementById('closeModal').addEventListener('click', closeModal);

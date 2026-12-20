@@ -7,7 +7,7 @@ const labels = {
   prism: 'Prisma Segitiga', pyramid: 'Limas Segiempat', 'polygon-prism': 'Prisma Segi',
   'polygon-pyramid': 'Limas Segi', 'half-cylinder': 'Setengah Tabung',
   'quarter-cylinder': 'Seperempat Tabung', 'elliptic-cylinder': 'Tabung Elips',
-  pipe: 'Pipa', frustum: 'Kerucut Terpancung', torus: 'Torus', hemisphere: 'Setengah Bola',
+  pipe: 'Pipa', frustum: 'Kerucut Terpancung', torus: 'Torus', hemisphere: 'Setengah Bola', 'elliptical-dome': 'Kubah Elips',
   tetrahedron: 'Tetrahedron', octahedron: 'Octahedron', dodecahedron: 'Dodecahedron',
   icosahedron: 'Icosahedron', wedge: 'Baji'
 };
@@ -21,10 +21,12 @@ export const modelLabel = (kind, params = {}) => {
 };
 
 export function validateModelParameters(kind, p) {
-  const values = ['w', 'h', 'd', 'r', 'n', 'topRadius', 'tube'].filter(key => p[key] !== undefined);
+  const values = ['w', 'h', 'd', 'r', 'n', 'topRadius', 'tube', 'rx', 'ry', 'horizontalSegments', 'verticalSegments', 'domeVerticalSegments'].filter(key => p[key] !== undefined);
   if (values.some(key => !Number.isFinite(Number(p[key])))) throw new Error('Parameter geometri harus berupa angka.');
   if (['polygon-prism', 'polygon-pyramid'].includes(kind) && (p.n < 3 || p.n > 32)) throw new Error('Jumlah sisi harus antara 3 dan 32.');
   if (['polygon-prism', 'polygon-pyramid'].includes(kind) && p.r <= 0) throw new Error('Radius harus lebih besar dari nol.');
+  if (kind === 'elliptical-dome' && (p.rx <= 0 || p.ry <= 0)) throw new Error('Radius alas kubah harus lebih besar dari nol.');
+  if (kind === 'elliptical-dome' && (p.horizontalSegments < 6 || p.domeVerticalSegments < 2)) throw new Error('Segmen kubah terlalu sedikit.');
   if (p.h !== undefined && p.h <= 0) throw new Error('Tinggi harus lebih besar dari nol.');
   return true;
 }

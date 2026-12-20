@@ -13,7 +13,7 @@ mathematics/
 models/
   parametric-models.js        # API bersama, validasi, label, dan dispatcher model
   polygonal-solids.js         # prisma, limas, dan ekstrusi poligonal
-  curved-solids.js            # tabung, kerucut, bola, torus, dan varian lengkung
+  curved-solids.js            # tabung, kerucut, bola, kubah elips, torus, dan varian lengkung
   regular-polyhedra.js        # tetrahedron sampai icosahedron
 geometry/
   surface-analysis.js         # coplanarity, luas segitiga, dan validasi incidence rusuk
@@ -27,7 +27,7 @@ unfolding/
 
 `createParametricGeometry(THREE, kind, parameters)` membuat mesh dari parameter aktual. `ParametricModel` menyediakan validasi, pembuatan geometri, label, dan serialisasi. Dispatcher memilih keluarga polygonal, curved, atau regular-polyhedron. Model poligon memakai satu implementasi bersama dengan parameter `n`; prisma dan limas tidak memiliki generator terpisah untuk setiap jumlah sisi. Koordinat poligon memakai modul trigonometri bersama, bukan rumus yang disalin pada setiap model.
 
-Model library saat ini menyediakan kubus/balok, tabung, kerucut, bola, setengah bola, prisma dan limas poligon sampai 32 sisi, kerucut terpancung, setengah/seperempat tabung, tabung elips, pipa, baji, torus, tetrahedron, octahedron, dodecahedron, dan icosahedron. Field parameter hanya ditampilkan sesuai keluarga model yang dipilih. Model lanjutan seperti antiprisma, Boolean gabungan, sweep, dan loft belum disediakan dan tidak ditampilkan sebagai pilihan aktif.
+Model library saat ini menyediakan kubus/balok, tabung, kerucut, bola, setengah bola, kubah elips parametrik, prisma dan limas poligon sampai 32 sisi, kerucut terpancung, setengah/seperempat tabung, tabung elips, pipa, baji, torus, tetrahedron, octahedron, dodecahedron, dan icosahedron. Kubah memakai dua radius alas, tinggi, serta resolusi horizontal dan vertikal; permukaan dome difaset dan alasnya ditutup. Field parameter hanya ditampilkan sesuai keluarga model yang dipilih. Model lanjutan seperti antiprisma, Boolean gabungan, sweep, dan loft belum disediakan dan tidak ditampilkan sebagai pilihan aktif.
 
 ## Unfolding dan folding
 
@@ -44,5 +44,6 @@ Model library saat ini menyediakan kubus/balok, tabung, kerucut, bola, setengah 
 - Packing lembar otomatis dan pencarian layout alternatif bebas-overlap belum lengkap. Mesh yang melewati validasi rusuk tetap dapat menghasilkan net yang memerlukan pemisahan manual.
 - Net Boolean lama yang tidak menyimpan source IDs masih dapat di-unfold dari final geometry, tetapi resolusi Boolean-nya tidak dapat dibangun ulang dari slider.
 - Resolusi facet dapat diubah pada bola dan Boolean Subtract dengan sphere. Facet torus/ellipsoid dan Boolean cutter lainnya memakai resolusi mesh sumber.
+- Dome, bola, dan mesh lengkung lain memakai jaring facet aproksimasi, bukan gore segmentation non-overlap yang dijamin. Group, Union, Intersection, dan seleksi multi-objek belum tersedia.
 
 Perluas setiap keluarga melalui modul model, bukan dengan menambahkan cabang geometri hardcoded di UI. Semua fitur yang belum didukung harus tetap diberi status aproksimasi atau unsupported.

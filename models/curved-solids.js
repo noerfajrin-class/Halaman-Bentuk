@@ -36,11 +36,37 @@ function hemisphereGeometry(THREE, radius, segments = 32, rows = 16) {
   return geometry;
 }
 
+export function ellipticalDomeGeometry(THREE, rx, ry, height, segments = 12, rows = 6) {
+  const positions = [], indices = [];
+  const around = Math.max(6, Math.round(segments)), vertical = Math.max(2, Math.round(rows));
+  for (let j = 0; j <= vertical; j++) {
+    const phi = (Math.PI / 2) * j / vertical;
+    for (let i = 0; i <= around; i++) {
+      const theta = 2 * Math.PI * i / around;
+      positions.push(rx * Math.sin(phi) * Math.cos(theta), height * Math.cos(phi), ry * Math.sin(phi) * Math.sin(theta));
+      if (i < around && j < vertical) {
+        const a = j * (around + 1) + i, b = a + around + 1;
+        indices.push(a, a + 1, b, a + 1, b + 1, b);
+      }
+    }
+  }
+  const center = positions.length / 3;
+  positions.push(0, 0, 0);
+  const rim = vertical * (around + 1);
+  for (let i = 0; i < around; i++) indices.push(center, rim + i + 1, rim + i);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 export function createCurvedSolid(THREE, kind, p) {
   const segments = p.segments || 48;
   if (kind === 'cylinder') return new THREE.CylinderGeometry(p.r, p.r, p.h, segments);
   if (kind === 'sphere') return new THREE.SphereGeometry(p.r, p.segments || 32, p.verticalSegments || 20);
   if (kind === 'hemisphere') return hemisphereGeometry(THREE, p.r, p.segments || 32, p.verticalSegments || 16);
+  if (kind === 'elliptical-dome') return ellipticalDomeGeometry(THREE, p.rx || 2, p.ry || 2, p.h || 2, p.horizontalSegments || 12, p.domeVerticalSegments || 6);
   if (kind === 'cone') return new THREE.ConeGeometry(p.r, p.h, segments);
   if (kind === 'frustum') return new THREE.CylinderGeometry(p.topRadius ?? p.r * .45, p.r, p.h, p.n || segments);
   if (kind === 'half-cylinder' || kind === 'quarter-cylinder' || kind === 'elliptic-cylinder') {

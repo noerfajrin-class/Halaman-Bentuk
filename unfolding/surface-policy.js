@@ -1,4 +1,4 @@
-const APPROXIMATE_KINDS = new Set(['sphere', 'hemisphere', 'ellipsoid', 'torus', 'half-cylinder', 'quarter-cylinder', 'elliptic-cylinder', 'pipe']);
+const APPROXIMATE_KINDS = new Set(['sphere', 'hemisphere', 'ellipsoid', 'elliptical-dome', 'torus', 'half-cylinder', 'quarter-cylinder', 'elliptic-cylinder', 'pipe']);
 
 export function classifySurfacePatch({ kind, members, vertices, triangles, sourceHole, sourcePosition, sourceRadius, sourceScale }) {
   if (kind === 'sphere') {

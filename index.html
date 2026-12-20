@@ -77,6 +77,15 @@
     .canvas-area { min-width:0; display:flex; flex-direction:column; padding:20px; background:#f4f7f9; }
     .canvas-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; color:#8090a0; font-size:11px; }
     .canvas-shell { min-height:0; flex:1; display:grid; place-items:center; overflow:hidden; border:1px solid #d5dfe8; background:#fff; }
+    .category-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
+    .category-tab { min-height:36px; padding:0 14px; border:1px solid #d6e0e8; border-radius:7px; color:#5b6e81; background:#fff; font-size:12px; font-weight:700; cursor:pointer; }
+    .category-tab.active { border-color:#4b93d4; color:#fff; background:#4b93d4; }
+    .example-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+    .net-card { min-height:165px; display:flex; flex-direction:column; align-items:flex-start; padding:17px; border:1px solid var(--line); border-radius:9px; background:#fff; box-shadow:var(--shadow); }
+    .net-card h2 { margin:0 0 6px; font-size:15px; }
+    .net-card p { flex:1; margin:0 0 14px; color:var(--muted); font-size:11px; }
+    .net-card .button { min-height:32px; }
+    .numbered-note { margin:0 0 18px; color:#6e8194; font-size:12px; }
     #drawingCanvas { width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; }
     .hint { color:#8392a2; }
     .toast { position:fixed; left:50%; bottom:24px; z-index:20; padding:10px 15px; transform:translate(-50%,12px); border-radius:7px; color:#fff; background:#35485b; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.2s; font-size:12px; }
@@ -129,6 +138,8 @@
       .tool-setting { margin:10px 2px; font-size:9px; }
       .canvas-area { padding:9px; }
       .canvas-toolbar { font-size:9px; }
+      .category-tabs { gap:5px; }
+      .category-tab { flex:1; padding:0 8px; font-size:10px; }
       .model-stage { height:330px; }
     }
     @media print {
@@ -155,6 +166,7 @@
       <p class="side-label">Workspace</p>
       <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>Home</button>
       <button class="nav-item" data-view="draw"><span class="nav-icon">✎</span>Draw it</button>
+      <button class="nav-item" data-view="nets"><span class="nav-icon">⬡</span>Jaring</button>
       <div class="side-note"><strong>Mulai dengan sketsa</strong>Gambar bentuk 2D lalu lihat sebagai objek 3D.</div>
     </aside>
 
@@ -204,6 +216,28 @@
           </div>
         </div>
       </section>
+
+      <section id="netsView" class="hidden">
+        <div class="page-heading">
+          <div><p class="page-kicker">Belajar bentuk ruang</p><h1>Contoh jaring bernomor</h1><p class="subheading">Pilih kategori dan bentuk. Simulator menampilkan nomor pada bidang; gunakan mode “One by one” untuk melipat bidang mengikuti urutannya.</p></div>
+        </div>
+        <div class="category-tabs" role="tablist" aria-label="Kategori bangun ruang">
+          <button class="category-tab active" role="tab" aria-selected="true" data-category="platonic">Platonic</button>
+          <button class="category-tab" role="tab" aria-selected="false" data-category="cuboid">Cuboid</button>
+          <button class="category-tab" role="tab" aria-selected="false" data-category="prisms">Prisms</button>
+          <button class="category-tab" role="tab" aria-selected="false" data-category="pyramids">Pyramids</button>
+        </div>
+        <div class="example-grid">
+          <article class="net-card" data-example="platonic"><h2>Tetrahedron</h2><p>4 bidang segitiga bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/tetrahedron/" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
+          <article class="net-card" data-example="platonic"><h2>Cube</h2><p>6 bidang persegi bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/cube/#cube/0001020312/0" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
+          <article class="net-card" data-example="platonic"><h2>Octahedron</h2><p>8 bidang segitiga bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/octahedron/" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
+          <article class="net-card" data-example="cuboid"><h2>Balok 3 × 2 × 1</h2><p>6 bidang persegi panjang bernomor mengikuti jaring referensi.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/cube/#cuboid-3x2x1/000420122021103313351/0" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
+          <article class="net-card" data-example="prisms"><h2>Prisma segitiga</h2><p>3 sisi tegak dan 2 bidang segitiga bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/triangular-prism/" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
+          <article class="net-card" data-example="prisms"><h2>Prisma segiempat</h2><p>Bidang sisi dan dua alas bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/square-prism/" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
+          <article class="net-card" data-example="pyramids"><h2>Limas segitiga</h2><p>4 bidang segitiga bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/triangular-pyramid/" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
+          <article class="net-card" data-example="pyramids"><h2>Limas segiempat</h2><p>1 alas persegi dan 4 sisi segitiga bernomor.</p><a class="button primary" href="https://podo24.github.io/PolyFold/en/nets/square-pyramid/" target="_blank" rel="noopener">Buka lipatan berurutan</a></article>
+        </div>
+      </section>
     </main>
   </div>
   <footer>© 2026 Menjadi 3D · Belajar, mencoba, berkarya. · Made by Noer Fajrin</footer>
@@ -223,6 +257,7 @@
     const navButtons = [...document.querySelectorAll('[data-view]')];
     const homeView = document.getElementById('homeView');
     const drawView = document.getElementById('drawView');
+    const netsView = document.getElementById('netsView');
     const canvas = document.getElementById('drawingCanvas');
     const ctx = canvas.getContext('2d');
     let currentTool = 'pencil';
@@ -262,13 +297,23 @@
 
     function changeView(view) {
       const drawingView = view === 'draw';
-      homeView.classList.toggle('hidden', drawingView);
+      homeView.classList.toggle('hidden', view !== 'home');
       drawView.classList.toggle('hidden', !drawingView);
+      netsView.classList.toggle('hidden', view !== 'nets');
       document.querySelectorAll('.sidebar .nav-item').forEach(button => button.classList.toggle('active', button.dataset.view === view));
       if (drawingView) requestAnimationFrame(resizeCanvas);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     navButtons.forEach(button => button.addEventListener('click', () => changeView(button.dataset.view)));
+    document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('[data-category]').forEach(tab => {
+        const selected = tab === button;
+        tab.classList.toggle('active', selected);
+        tab.setAttribute('aria-selected', String(selected));
+      });
+      document.querySelectorAll('[data-example]').forEach(card => card.classList.toggle('hidden', card.dataset.example !== button.dataset.category));
+    }));
+    document.querySelector('[data-category="platonic"]').click();
 
     function pointFromEvent(event) {
       const box = canvas.getBoundingClientRect();

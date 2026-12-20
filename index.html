@@ -250,10 +250,10 @@
           <article class="net-card" data-example="platonic"><h2>Tetrahedron</h2><p>4 bidang segitiga.</p><button class="button" disabled title="Konfigurasi lipatan sedang disiapkan">Segera hadir</button></article>
           <article class="net-card" data-example="platonic"><h2>Octahedron</h2><p>8 bidang segitiga.</p><button class="button" disabled title="Konfigurasi lipatan sedang disiapkan">Segera hadir</button></article>
           <article class="net-card" data-example="cuboid"><h2>Balok 3 × 2 × 1</h2><p>6 bidang persegi panjang dengan dimensi berbeda.</p><button class="button primary" data-model="cuboid">Buka simulator</button></article>
-          <article class="net-card" data-example="prisms"><h2>Prisma segitiga</h2><p>2 bidang segitiga dan 3 sisi tegak.</p><button class="button" disabled title="Konfigurasi lipatan sedang disiapkan">Segera hadir</button></article>
-          <article class="net-card" data-example="prisms"><h2>Prisma segi lima</h2><p>2 bidang segi lima dan 5 sisi tegak.</p><button class="button" disabled title="Konfigurasi lipatan sedang disiapkan">Segera hadir</button></article>
-          <article class="net-card" data-example="pyramids"><h2>Limas segitiga</h2><p>4 bidang segitiga.</p><button class="button" disabled title="Konfigurasi lipatan sedang disiapkan">Segera hadir</button></article>
-          <article class="net-card" data-example="pyramids"><h2>Limas segiempat</h2><p>1 alas persegi dan 4 sisi segitiga.</p><button class="button" disabled title="Konfigurasi lipatan sedang disiapkan">Segera hadir</button></article>
+          <article class="net-card" data-example="prisms"><h2>Prisma segitiga</h2><p>2 bidang segitiga dan 3 sisi tegak.</p><button class="button primary" data-model="triPrism">Buka simulator</button></article>
+          <article class="net-card" data-example="prisms"><h2>Prisma segi lima</h2><p>2 bidang segi lima dan 5 sisi tegak.</p><button class="button primary" data-model="pentPrism">Buka simulator</button></article>
+          <article class="net-card" data-example="pyramids"><h2>Limas segitiga</h2><p>4 bidang segitiga.</p><button class="button primary" data-model="triPyramid">Buka simulator</button></article>
+          <article class="net-card" data-example="pyramids"><h2>Limas segiempat</h2><p>1 alas persegi dan 4 sisi segitiga.</p><button class="button primary" data-model="squarePyramid">Buka simulator</button></article>
         </div>
       </section>
     </main>
@@ -463,6 +463,23 @@
         {id:5,parent:1,edge:'left',axis:'y',angle:-90,width:'d',height:'h'},
         {id:6,parent:2,edge:'top',axis:'x',angle:-90,width:'w',height:'h'}]}
     };
+    function prismConfig(sides,title,radius,height){
+      const points=[];
+      for(const z of [-height/2,height/2])for(let i=0;i<sides;i++){const a=Math.PI/2+i*2*Math.PI/sides;points.push([radius*Math.cos(a),radius*Math.sin(a),z]);}
+      const bottom=Array.from({length:sides},(_,i)=>sides-1-i),top=Array.from({length:sides},(_,i)=>sides+i);
+      const faces=[{id:1,vertices:bottom,parent:null}];
+      for(let i=0;i<sides;i++)faces.push({id:i+2,vertices:[i,(i+1)%sides,sides+(i+1)%sides,sides+i],parent:1});
+      faces.push({id:sides+2,vertices:top,parent:2});
+      return {title,kind:'poly',points,faces,names:['Alas',...Array.from({length:sides},(_,i)=>`Sisi ${i+1}`),'Atas']};
+    }
+    const polyShapes={
+      triPrism:prismConfig(3,'Prisma segitiga',1,1.8),
+      pentPrism:prismConfig(5,'Prisma segi lima',1,1.8),
+      squarePyramid:{title:'Limas segiempat',kind:'poly',points:[[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0],[0,0,1.5]],names:['Alas','Depan','Kanan','Belakang','Kiri'],faces:[
+        {id:1,vertices:[0,3,2,1],parent:null},{id:2,vertices:[0,1,4],parent:1},{id:3,vertices:[1,2,4],parent:1},{id:4,vertices:[2,3,4],parent:1},{id:5,vertices:[3,0,4],parent:1}]},
+      triPyramid:{title:'Limas segitiga',kind:'poly',points:[[0,1,0],[-.866,-.5,0],[.866,-.5,0],[0,0,.98]],names:['Alas','Depan','Kanan','Kiri'],faces:[
+        {id:1,vertices:[0,2,1],parent:null},{id:2,vertices:[0,1,3],parent:1},{id:3,vertices:[1,2,3],parent:1},{id:4,vertices:[2,0,3],parent:1}]}
+    };
     let renderer, scene, camera, orbit, active = null, rootGroup = null, panels = [], faceNodes = [], raf = 0, desired = 0, current = 0, lastTime = 0;
 
     function initThree() {
@@ -511,7 +528,77 @@
       const item={pivot,panel,spec,axis:spec.axis,angle:THREE.MathUtils.degToRad(spec.angle),index,width,height,progress:0};panels.push(item);faceNodes.push(item);
       return {group:panel,net:netCenter,width,height};
     }
+    const rotate2=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a)];
+    function preparePoly(shape){
+      const points=shape.points.map(p=>new THREE.Vector3(...p));
+      for(const face of shape.faces){
+        const center=face.vertices.reduce((s,id)=>s.add(points[id]),new THREE.Vector3()).multiplyScalar(1/face.vertices.length);
+        const normal=points[face.vertices[1]].clone().sub(points[face.vertices[0]]).cross(points[face.vertices[2]].clone().sub(points[face.vertices[0]])).normalize();
+        const u=points[face.vertices[1]].clone().sub(points[face.vertices[0]]).normalize(),v=normal.clone().cross(u).normalize();
+        face.center=center;face.normal=normal;face.u=u;face.v=v;
+        face.local=new Map(face.vertices.map(id=>{const delta=points[id].clone().sub(center);return [id,[delta.dot(u),delta.dot(v)]];}));
+      }
+      const solidCenter=points.reduce((s,p)=>s.add(p),new THREE.Vector3()).multiplyScalar(1/points.length);
+      return {points,solidCenter};
+    }
+    function makePolyMesh(face){
+      const coords=face.vertices.map(id=>face.local.get(id)),shape2=new THREE.Shape();shape2.moveTo(...coords[0]);
+      coords.slice(1).forEach(p=>shape2.lineTo(...p));shape2.closePath();
+      const geometry=new THREE.ShapeGeometry(shape2);geometry.computeBoundingBox();
+      const box=geometry.boundingBox, pos=geometry.attributes.position, uv=[];
+      for(let i=0;i<pos.count;i++)uv.push((pos.getX(i)-box.min.x)/(box.max.x-box.min.x),(pos.getY(i)-box.min.y)/(box.max.y-box.min.y));
+      geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      const mat=new THREE.MeshStandardMaterial({map:labelTexture(face.id,active.names[face.id-1],palette[(face.id-1)%palette.length]),roughness:.82,side:THREE.DoubleSide});
+      const mesh=new THREE.Mesh(geometry,mat);mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
+    }
+    function buildPolyNet(key){
+      initThree();
+      if(rootGroup){scene.remove(rootGroup);rootGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{m.map?.dispose();m.dispose();});}});}
+      active=polyShapes[key];panels=[];faceNodes=[];
+      const {points,solidCenter}=preparePoly(active),rootSpec=active.faces[0];
+      const root=new THREE.Group();rootGroup=root;scene.add(root);
+      const rootPanel=new THREE.Group();root.add(rootPanel);rootPanel.add(makePolyMesh(rootSpec));
+      const rootOutline=new THREE.LineSegments(new THREE.EdgesGeometry(rootSpec.geometry??new THREE.ShapeGeometry((()=>{const s=new THREE.Shape(),c=rootSpec.vertices.map(id=>rootSpec.local.get(id));s.moveTo(...c[0]);c.slice(1).forEach(p=>s.lineTo(...p));s.closePath();return s;})())),new THREE.LineBasicMaterial({color:0x486982}));rootOutline.position.z=.008;rootPanel.add(rootOutline);
+      rootSpec.group=rootPanel;rootSpec.flatCenter=[0,0];rootSpec.flatAngle=0;rootSpec.parentNormal=rootSpec.normal;
+      faceNodes.push({panel:rootPanel,index:0,width:0,height:0,vertexIds:rootSpec.vertices,face:rootSpec,root:true});
+      const rootCenter=rootSpec.center,ru=rootSpec.u,rv=rootSpec.v,rn=rootSpec.normal;
+      const mappedNormal=n=>new THREE.Vector3(n.dot(ru),n.dot(rv),n.dot(rn)).normalize();
+      const built=new Map([[rootSpec.id,rootSpec]]);
+      for(const face of active.faces.slice(1).sort((a,b)=>a.id-b.id)){
+        const parent=built.get(face.parent);if(!parent)throw new Error(`Parent bidang ${face.parent} belum tersedia.`);
+        const shared=parent.vertices.filter(id=>face.vertices.includes(id));if(shared.length!==2)throw new Error(`Bidang ${face.id} tidak berbagi tepat satu rusuk dengan induknya.`);
+        const va=shared[0],vb=shared[1],p0=parent.local.get(va),p1=parent.local.get(vb),c0=face.local.get(va),c1=face.local.get(vb);
+        const parentEdge=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),childEdge=Math.atan2(c1[1]-c0[1],c1[0]-c0[0]);
+        face.flatAngle=parent.flatAngle+parentEdge-childEdge;
+        const parentMid=[(p0[0]+p1[0])/2,(p0[1]+p1[1])/2],childMid=rotate2([(c0[0]+c1[0])/2,(c0[1]+c1[1])/2],face.flatAngle);
+        const worldParentMid=rotate2(parentMid,parent.flatAngle).map((v,i)=>v+parent.flatCenter[i]);
+        face.flatCenter=worldParentMid.map((v,i)=>v-childMid[i]);
+        const edge3=points[vb].clone().sub(points[va]).normalize();
+        face.foldAngle=Math.atan2(edge3.dot(parent.normal.clone().cross(face.normal)),parent.normal.dot(face.normal));
+        const pivot=new THREE.Group();pivot.position.set(parentMid[0],parentMid[1],0);pivot.rotation.z=parentEdge;parent.group.add(pivot);
+        const centerOffsetNet=face.flatCenter.map((v,i)=>v-parent.flatCenter[i]);
+        const centerOffsetParent=rotate2(centerOffsetNet,-parent.flatAngle);
+        const relativeOffset=centerOffsetParent.map((v,i)=>v-parentMid[i]);
+        const childOffset=rotate2(relativeOffset,-parentEdge),panel=new THREE.Group();panel.position.set(childOffset[0],childOffset[1],0);panel.rotation.z=face.flatAngle-parent.flatAngle-parentEdge;pivot.add(panel);
+        panel.add(makePolyMesh(face));
+        const edgeGeometry=new THREE.BufferGeometry();const linePoints=face.vertices.map(id=>face.local.get(id));const pts=[];for(let i=0;i<linePoints.length;i++)pts.push(new THREE.Vector3(linePoints[i][0],linePoints[i][1],.008),new THREE.Vector3(linePoints[(i+1)%linePoints.length][0],linePoints[(i+1)%linePoints.length][1],.008));edgeGeometry.setFromPoints(pts);
+        panel.add(new THREE.LineSegments(edgeGeometry,new THREE.LineBasicMaterial({color:0x486982})));
+        face.group=panel;face.flatAxisAngle=parentEdge;face.parentNormal=parent.normal;
+        const node={pivot,panel,face,index:face.id-1,axis:'x',angle:face.foldAngle,qZ:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),parentEdge),vertexIds:face.vertices,width:0,height:0};
+        panels.push(node);faceNodes.push(node);built.set(face.id,face);
+      }
+      panels.sort((a,b)=>a.index-b.index);faceNodes.sort((a,b)=>a.index-b.index);
+      active.counts=[active.faces.length, new Set(active.faces.flatMap(f=>f.vertices.map((id,i)=>[id,f.vertices[(i+1)%f.vertices.length]].sort((a,b)=>a-b).join('-')))).size,points.length];
+      active.frame={rootCenter,ru,rv,rn,solidCenter};
+      document.getElementById('foldTitle').textContent=`${active.title} · jaring bernomor`;
+      document.getElementById('foldFaces').textContent=`Bidang: ${active.counts[0]}`;document.getElementById('foldEdges').textContent=`Rusuk: ${active.counts[1]}`;document.getElementById('foldVertices').textContent=`Titik sudut: ${active.counts[2]}`;
+      document.getElementById('foldNames').textContent=active.names.map((name,i)=>`${i+1} ${name}`).join(' · ');
+      current=desired=100;applyProgress(100);const validation=validateClosedSolid();if(!validation.ok)throw new Error(`Validasi ${active.title} gagal: ${validation.message}`);
+      document.getElementById('geometryCheck').textContent=`Validasi lulus · ${validation.message}`;applyProgress(0);
+      range.value='0';orbit.target.set(0,0,0);camera.position.set(4.5,4,7);orbit.update();
+    }
     function buildNet(key){
+      if(polyShapes[key]){buildPolyNet(key);return;}
       initThree();
       if(rootGroup){scene.remove(rootGroup);rootGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const m=Array.isArray(o.material)?o.material:[o.material];m.forEach(x=>{x.map?.dispose();x.dispose();});}});}
       active=shapes[key];panels=[];faceNodes=[];
@@ -547,12 +634,13 @@
     function applyProgress(value){
       current=Math.max(0,Math.min(100,value));range.value=String(Math.round(current));
       const n=panels.length, step=100/n;
-      panels.forEach((p,i)=>{const local=THREE.MathUtils.clamp((current-i*step)/step,0,1);p.progress=local;p.pivot.rotation[p.axis]=p.angle*local;});
+      panels.forEach((p,i)=>{const local=THREE.MathUtils.clamp((current-i*step)/step,0,1);p.progress=local;if(p.qZ){p.pivot.quaternion.copy(p.qZ).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),p.angle*local));}else p.pivot.rotation[p.axis]=p.angle*local;});
       if(current<=.1)status.textContent='Jaring terbuka · 0%';
       else if(current>=99.9)status.textContent='Bentuk selesai · 100%';
       else {const i=Math.min(panels.length-1,Math.floor(current/step)), local=THREE.MathUtils.clamp((current-i*step)/step,0,1),deg=Math.round(Math.abs(panels[i].angle*local)*180/Math.PI);status.textContent=`Bidang ${panels[i].index+1} sedang dilipat ${deg}° · ${Math.round(current)}%`;}
     }
     function validateClosedSolid(){
+      if(active.kind==='poly')return validatePolySolid();
       scene.updateMatrixWorld(true);
       const pointKey=p=>p.toArray().map(v=>Math.round(v*1e5)/1e5).join(',');
       const edgeKey=(a,b)=>[pointKey(a),pointKey(b)].sort().join('|');
@@ -587,6 +675,40 @@
       for(const ids of edgeFaces.values())if(ids.length===2&&Math.abs(faceNormals[ids[0]].dot(faceNormals[ids[1]]))>1e-5)return {ok:false,message:'sudut antara dua bidang pada rusuk bersama bukan 90°.'};
       if(active.title==='Kubus'&&faceNodes.some(p=>Math.abs(p.width-w)>1e-5||Math.abs(p.height-h)>1e-5))return {ok:false,message:'ukuran keenam bidang kubus tidak sama.'};
       return {ok:true,message:'6 bidang · 12 rusuk · 8 titik · seluruh rusuk tertutup'};
+    }
+    function validatePolySolid(){
+      scene.updateMatrixWorld(true);
+      const {points}=preparePoly(active),{rootCenter,ru,rv,rn}=active.frame;
+      const expectedPoint=id=>{const d=points[id].clone().sub(rootCenter);return new THREE.Vector3(d.dot(ru),d.dot(rv),d.dot(rn));};
+      const key=p=>p.toArray().map(v=>(Math.round(v*1e5)/1e5).toFixed(5)).join(',');
+      const edgeKey=(a,b)=>[key(a),key(b)].sort().join('|');
+      const actualVertices=new Map(),edgeUse=new Map(),normals=new Map();
+      for(const node of faceNodes){
+        const {face}=node,q=node.panel.getWorldQuaternion(new THREE.Quaternion()),normal=new THREE.Vector3(0,0,1).applyQuaternion(q).normalize();
+        const expectedNormal=new THREE.Vector3(face.normal.dot(ru),face.normal.dot(rv),face.normal.dot(rn)).normalize();
+        if(normal.dot(expectedNormal)<.99999)return {ok:false,message:`normal bidang ${face.id} tidak mengarah ke luar dengan benar.`};
+        normals.set(face.id,normal);
+        const corners=face.vertices.map(id=>node.panel.localToWorld(new THREE.Vector3(...face.local.get(id))));
+        face.vertices.forEach((id,i)=>actualVertices.set(id,corners[i]));
+        for(let i=0;i<face.vertices.length;i++){
+          const a=corners[i],b=corners[(i+1)%corners.length],e=edgeKey(a,b);edgeUse.set(e,(edgeUse.get(e)||0)+1);
+        }
+      }
+      for(const node of faceNodes)for(const id of node.face.vertices){
+        const actual=node.panel.localToWorld(new THREE.Vector3(...node.face.local.get(id))),target=expectedPoint(id);
+        if(actual.distanceTo(target)>1e-5)return {ok:false,message:`vertex ${id+1} bergeser ${(actual.distanceTo(target)*1000).toFixed(3)} mm dari posisi geometri.`};
+      }
+      if(actualVertices.size!==points.length)return {ok:false,message:`terdapat ${actualVertices.size} titik unik; seharusnya ${points.length}.`};
+      if([...edgeUse.values()].some(count=>count!==2))return {ok:false,message:'ada rusuk yang tidak bertemu atau bukan milik tepat dua bidang.'};
+      const edges=edgeUse.size,vertices=actualVertices.size,faces=faceNodes.length;
+      if(vertices-edges+faces!==2)return {ok:false,message:'rumus Euler V − E + F tidak terpenuhi.'};
+      for(const entry of active.faces){
+        const faceNormals=entry.vertices.map((id,i)=>{
+          const next=entry.vertices[(i+1)%entry.vertices.length];return edgeUse.get(edgeKey(actualVertices.get(id),actualVertices.get(next)));
+        });
+        if(faceNormals.some(count=>count!==2))return {ok:false,message:`rusuk bidang ${entry.id} tidak tertutup sempurna.`};
+      }
+      return {ok:true,message:`${faces} bidang · ${edges} rusuk · ${vertices} titik · vertex dan engsel cocok`};
     }
     function animateProgress(target){
       desired=THREE.MathUtils.clamp(target,0,100);cancelAnimationFrame(raf);lastTime=performance.now();

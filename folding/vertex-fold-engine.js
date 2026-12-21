@@ -101,7 +101,20 @@ function buildTopology(THREE, vertices, triangles, tolerance) {
     const link = { id: key, a, b, u, v, length: vertices[u].distanceTo(vertices[v]) };
     patchLinks.set(key, link); patches[a].links.push(link); patches[b].links.push(link);
   }
-  return { edges, adjacency, patches, components, patchOf, patchLinks };
+  const patchComponents = [], seenPatches = new Set();
+  for (const patch of patches) {
+    if (seenPatches.has(patch.id)) continue;
+    const queue = [patch.id], members = []; seenPatches.add(patch.id);
+    while (queue.length) {
+      const current = patches[queue.shift()]; members.push(current.id);
+      for (const link of current.links) {
+        const next = link.a === current.id ? link.b : link.a;
+        if (!seenPatches.has(next)) { seenPatches.add(next); queue.push(next); }
+      }
+    }
+    patchComponents.push(members);
+  }
+  return { edges, adjacency, patches, components: patchComponents, triangleComponents: components, patchOf, patchLinks };
 }
 
 function boundaryLoops(patch, edges, triangles, patchOf) {
@@ -264,7 +277,7 @@ export function createVertexFoldState(THREE, root, options = {}) {
   for (const link of treeLinks) { faces[link.child].parentLink = link; }
   const state = {
     vertices, triangles, faces, treeLinks, components: topology.components, tolerance, diagonal,
-    topology: { edgeCount: topology.edges.size, boundaryEdges: [...topology.edges.values()].filter(owner => owner.length === 1).length, nonManifoldEdges: [...topology.edges.values()].filter(owner => owner.length > 2).length, components: topology.components.length },
+    topology: { edgeCount: topology.edges.size, boundaryEdges: [...topology.edges.values()].filter(owner => owner.length === 1).length, nonManifoldEdges: [...topology.edges.values()].filter(owner => owner.length > 2).length, components: topology.components.length, triangleComponents: topology.triangleComponents.length },
     validation: null,
     getSvg() { return makeSvg(faces); },
     apply(progress, targetMeshes = []) {

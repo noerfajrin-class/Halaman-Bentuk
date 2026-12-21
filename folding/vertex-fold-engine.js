@@ -291,7 +291,7 @@ export function createVertexFoldState(THREE, root, options = {}) {
         }
         position.needsUpdate = true; mesh.geometry.computeVertexNormals();
       }
-      if (t === 1) this.validation = validate(THREE, this, matrices);
+      this.validation = t === 1 ? validate(THREE, this, matrices) : null;
       return matrices;
     }
   };

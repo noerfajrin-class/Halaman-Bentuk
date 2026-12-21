@@ -196,7 +196,7 @@ function targetMatrix(THREE, patch, vertices) {
 }
 
 function flatNormal(THREE, patch, triangles) {
-  const ids = triangles[patch.members[0]].ids.map(id => patch.map.get(id));
+  const ids = triangles[0].ids.map(id => patch.map.get(id));
   const a = new THREE.Vector3(ids[0][0], 0, -ids[0][1]), b = new THREE.Vector3(ids[1][0], 0, -ids[1][1]), c = new THREE.Vector3(ids[2][0], 0, -ids[2][1]);
   return b.sub(a).cross(c.sub(a)).normalize();
 }

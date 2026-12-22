@@ -18,7 +18,8 @@ function collectTriangles(THREE, root, weldTolerance) {
       if (!pointMap.has(key)) { pointMap.set(key, positions.length); positions.push(point); }
       return pointMap.get(key);
     };
-    for (let i = 0; i + 2 < count; i += 3) {
+    const { start, count: visible } = mesh.geometry.drawRange;
+    for (let i = start; i + 2 < Math.min(count, start + visible); i += 3) {
       const ids = [vertex(read(i)), vertex(read(i + 1)), vertex(read(i + 2))];
       if (new Set(ids).size < 3) continue;
       const a = positions[ids[0]], b = positions[ids[1]], c = positions[ids[2]];
@@ -31,7 +32,49 @@ function collectTriangles(THREE, root, weldTolerance) {
   return { vertices: positions, triangles: [...unique.values()] };
 }
 
-function buildTopology(THREE, vertices, triangles, tolerance) {
+// Boolean operations may leave a long edge opposite several shorter edges.
+// Split only unmatched edges, preserving triangle winding and all source points.
+function joinBoundaryEdges(vertices,triangles,tolerance){
+  const edges=new Map();
+  for(const {ids} of triangles)for(let i=0;i<3;i++){
+    const a=ids[i],b=ids[(i+1)%3],key=edgeKey(a,b);
+    if(edges.has(key))edges.set(key,null);
+    else edges.set(key,[a,b]);
+  }
+  const boundary=[...edges.values()].filter(Boolean);
+  const ends=[...new Set(boundary.flat())];
+  const splits=new Map();
+  for(const [a,b] of boundary){
+    const p=vertices[a],axis=vertices[b].clone().sub(p),length=axis.length();
+    axis.normalize();
+    const cuts=[];
+    for(const id of ends){
+      if(id===a||id===b)continue;
+      const v=vertices[id];
+      const dx=v.x-p.x,dy=v.y-p.y,dz=v.z-p.z;
+      const t=dx*axis.x+dy*axis.y+dz*axis.z;
+      if(t<=tolerance||t>=length-tolerance)continue;
+      if((dx-t*axis.x)**2+(dy-t*axis.y)**2+(dz-t*axis.z)**2<tolerance**2)cuts.push({id,t});
+    }
+    if(cuts.length)splits.set(edgeKey(a,b),[a,...cuts.sort((x,y)=>x.t-y.t).map(v=>v.id),b]);
+  }
+  for(let i=0;i<triangles.length;i++){
+    const ids=triangles[i].ids;
+    for(let j=0;j<3;j++){
+      const a=ids[j],b=ids[(j+1)%3],opposite=ids[(j+2)%3];
+      const line=splits.get(edgeKey(a,b));
+      if(!line||line.includes(opposite))continue;
+      splits.delete(edgeKey(a,b));
+      if(line[0]!==a)line.reverse();
+      triangles[i]={ids:[line[0],line[1],opposite]};
+      for(let k=2;k<line.length;k++)triangles.push({ids:[line[k-1],line[k],opposite]});
+      i--;
+      break;
+    }
+  }
+}
+
+function buildTopology(THREE, vertices, triangles, tolerance, keepLink) {
   const edges = new Map();
   triangles.forEach((face, faceId) => {
     for (let i = 0; i < 3; i++) {
@@ -100,6 +143,11 @@ function buildTopology(THREE, vertices, triangles, tolerance) {
     const [u, v] = key.split(':').map(Number);
     const link = { id: key, a, b, u, v, length: vertices[u].distanceTo(vertices[v]) };
     patchLinks.set(key, link); patches[a].links.push(link); patches[b].links.push(link);
+  }
+  if (keepLink) {
+    const retained=new Set();
+    for(const link of patchLinks.values())if(keepLink(link,patches,vertices))retained.add(link);
+    for(const patch of patches)patch.links=patch.links.filter(link=>retained.has(link));
   }
   const patchComponents = [], seenPatches = new Set();
   for (const patch of patches) {
@@ -203,14 +251,22 @@ function flatNormal(THREE, patch, triangles) {
 
 function signedAngle(axis, from, to) { return Math.atan2(axis.dot(from.clone().cross(to)), from.dot(to)); }
 
-function buildTransforms(THREE, faces, components, progress) {
+function buildTransforms(THREE, faces, components, progress, moveRoots) {
   const matrices = Array(faces.length);
   for (const component of components) {
     const root = faces[component.rootId]; matrices[root.id] = root.target.clone();
+    if (moveRoots && progress < 1) {
+      const q = new THREE.Quaternion().setFromRotationMatrix(root.target);
+      const [x,y] = root.map.get(root.vertexIds[0]);
+      const pivot = new THREE.Vector3(x,0,-y);
+      const pos = pivot.clone().lerp(pivot.clone().applyMatrix4(root.target),progress);
+      const turn = new THREE.Quaternion().slerp(q,progress);
+      matrices[root.id].makeRotationFromQuaternion(turn).setPosition(pos.sub(pivot.applyQuaternion(turn)));
+    }
     const queue = [root.id];
     while (queue.length) {
       const parent = faces[queue.shift()];
-      for (const child of faces.filter(face => face.parent === parent.id)) {
+      for (const child of parent.children) {
         const link = child.parentLink, a2 = parent.map.get(link.u), b2 = parent.map.get(link.v);
         const p0 = new THREE.Vector3(a2[0], 0, -a2[1]).applyMatrix4(parent.target), p1 = new THREE.Vector3(b2[0], 0, -b2[1]).applyMatrix4(parent.target);
         const axisTarget = p1.sub(p0).normalize(), normalAtTarget = flatNormal(THREE, child, child._triangles).transformDirection(parent.target);
@@ -228,17 +284,19 @@ function buildTransforms(THREE, faces, components, progress) {
   return matrices;
 }
 
-function makeSvg(faces, scale = 38, padding = 24) {
+function makeSvg(faces, surface, scale = 38, padding = 24) {
   const all = faces.flatMap(face => face.vertexIds.map(id => face.map.get(id)));
   const minX = Math.min(...all.map(p => p[0])), maxX = Math.max(...all.map(p => p[0])), minY = Math.min(...all.map(p => p[1])), maxY = Math.max(...all.map(p => p[1]));
   const width = (maxX - minX) * scale + padding * 2, height = (maxY - minY) * scale + padding * 2;
   const x = value => padding + (value - minX) * scale, y = value => padding + (maxY - value) * scale;
   const paths = faces.map((face, i) => {
     const d = face.loops.map(loop => loop.map((id, j) => { const p = face.map.get(id); return `${j ? 'L' : 'M'} ${x(p[0])} ${y(p[1])}`; }).join(' ') + ' Z').join(' ');
+    if (surface) return `<path d="${d}" fill="#c9e4f6" fill-rule="evenodd" stroke="#405c73" stroke-width=".55"/>`;
     const cx = face.vertexIds.reduce((sum, id) => sum + face.map.get(id)[0] / face.vertexIds.length, 0), cy = face.vertexIds.reduce((sum, id) => sum + face.map.get(id)[1] / face.vertexIds.length, 0);
     return `<path d="${d}" fill="#c9e4f6" fill-opacity=".9" fill-rule="evenodd" stroke="#405c73" stroke-width="1.8"/><text x="${x(cx)}" y="${y(cy)}" text-anchor="middle" font-size="9" font-weight="700" fill="#294760">Bidang ${i + 1}</text>`;
   }).join('');
   const creases = faces.filter(face => face.parent >= 0).map(face => { const a = face.map.get(face.parentLink.u), b = face.map.get(face.parentLink.v); return `<line x1="${x(a[0])}" y1="${y(a[1])}" x2="${x(b[0])}" y2="${y(b[1])}" stroke="#df8438" stroke-width="2" stroke-dasharray="6 4"/>`; }).join('');
+  if (surface) return `<svg xmlns="http://www.w3.org/2000/svg" width="${width/scale}cm" height="${height/scale}cm" viewBox="0 0 ${width} ${height}">${paths}${creases}</svg>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="white"/>${paths}${creases}</svg>`;
 }
 
@@ -270,18 +328,21 @@ export function createVertexFoldState(THREE, root, options = {}) {
   const bounds = new THREE.Box3().setFromObject(root), diagonal = Math.max(bounds.getSize(new THREE.Vector3()).length(), 1), tolerance = Math.max(diagonal * (options.weldTolerance ?? 1e-7), 1e-8);
   const { vertices, triangles } = collectTriangles(THREE, root, tolerance);
   if (!triangles.length) throw new Error('Objek tidak mempunyai segitiga permukaan yang bisa dilipat.');
-  const topology = buildTopology(THREE, vertices, triangles, tolerance);
+  if(options.joinBoundary)joinBoundaryEdges(vertices,triangles,tolerance*2);
+  const topology = buildTopology(THREE, vertices, triangles, tolerance, options.keepLink);
   const treeLinks = unfoldPatches(THREE, topology.patches, topology.components, vertices, tolerance);
+  options.layout?.(topology.patches, topology.components);
   const faces = topology.patches.map(patch => ({ ...patch, _triangles: patch.members.map(id => triangles[id]), target: targetMatrix(THREE, patch, vertices), loops: boundaryLoops(patch, topology.edges, triangles, topology.patchOf) }));
   topology.components.forEach((component, componentId) => component.forEach(id => { faces[id].componentId = componentId; }));
-  for (const link of treeLinks) { faces[link.child].parentLink = link; }
+  for (const face of faces) face.children = [];
+  for (const link of treeLinks) { faces[link.child].parentLink = link; faces[link.parent].children.push(faces[link.child]); }
   const state = {
     vertices, triangles, faces, treeLinks, components: topology.components, tolerance, diagonal,
     topology: { edgeCount: topology.edges.size, boundaryEdges: [...topology.edges.values()].filter(owner => owner.length === 1).length, nonManifoldEdges: [...topology.edges.values()].filter(owner => owner.length > 2).length, components: topology.components.length, triangleComponents: topology.triangleComponents.length },
     validation: null,
-    getSvg() { return makeSvg(faces); },
+    getSvg() { return makeSvg(faces, options.moveRoots); },
     apply(progress, targetMeshes = []) {
-      const t = Math.max(0, Math.min(1, progress)), matrices = buildTransforms(THREE, faces, topology.components, t);
+      const t = Math.max(0, Math.min(1, progress)), matrices = buildTransforms(THREE, faces, topology.components, t, options.moveRoots);
       for (const face of faces) {
         const mesh = targetMeshes[face.id]; if (!mesh) continue;
         const position = mesh.geometry.attributes.position; let cursor = 0;
@@ -290,6 +351,7 @@ export function createVertexFoldState(THREE, root, options = {}) {
           position.setXYZ(cursor++, point.x, point.y, point.z);
         }
         position.needsUpdate = true; mesh.geometry.computeVertexNormals();
+        mesh.geometry.computeBoundingBox(); mesh.geometry.computeBoundingSphere();
       }
       this.validation = t === 1 ? validate(THREE, this, matrices) : null;
       return matrices;

@@ -273,9 +273,9 @@
   <div class="layout">
     <aside class="sidebar" aria-label="Navigasi aplikasi">
       <p class="side-label">Workspace</p>
-      <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>Home</button>
-      <button class="nav-item" data-view="draw"><span class="nav-icon">✎</span>Draw it</button>
-      <button class="nav-item" data-view="nets"><span class="nav-icon">⬡</span>Jaring</button>
+      <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>Dashboard</button>
+      <button class="nav-item" data-view="draw"><span class="nav-icon">✎</span>3D to 2D</button>
+      <button class="nav-item" data-view="nets"><span class="nav-icon">⬡</span>Modul</button>
       <div class="side-note"><strong>Mulai dari bentuk 3D</strong>Tambahkan primitive, ubah ukurannya, lalu susun model.</div>
     </aside>
 
@@ -283,14 +283,14 @@
       <section id="homeView">
         <div class="page-heading">
           <div><p class="page-kicker">Dashboard</p><h1>Ruang ide kamu</h1><p class="subheading">Selamat datang di Menjadi 3D. Membentuk dari bentuk, buat 3D-mu, temukan cara bagaimana ia terbentuk!</p></div>
-          <button class="button dark" data-view="draw">✎ &nbsp;Draw It</button>
+          <button class="button dark" data-view="draw">✎ &nbsp;3D to 2D</button>
         </div>
         <div class="dashboard-card">
           <div class="dashboard-copy">
             <span class="eyebrow">Dari gambar ke bentuk</span>
             <h2>Wujudkan ide dari garis pertama.</h2>
             <p>Ini adalah ruang untuk mendesain gambar 2D dan mengeksplorasi bentuk tiga dimensi. Buat sketsa sederhana, lihat pratinjau 3D, lalu simpan hasilnya sebagai PDF.</p>
-            <button class="button primary" data-view="draw">Buka ruang gambar <span aria-hidden="true">→</span></button>
+            <button class="button primary" data-view="draw">Buka 3D to 2D <span aria-hidden="true">→</span></button>
           </div>
           <div class="preview-card" aria-hidden="true"><div class="preview-grid"></div><span class="preview-caption">Ide sederhana, kemungkinan tanpa batas</span></div>
         </div>
@@ -303,11 +303,11 @@
 
       <section id="drawView" class="hidden">
         <div class="page-heading editor-head">
-          <div class="title-block"><p class="page-kicker">Workspace / Draw it</p><h1>Draw it</h1></div>
+          <div class="title-block"><p class="page-kicker">Workspace / 3D to 2D</p><h1>3D to 2D</h1></div>
           <div class="draw-actions"><button class="button hidden" id="exportPdf">⇩ PDF</button><button class="button" id="newProject">New</button><button class="button" id="openProject">Upload JSON</button><button class="button" id="exportJson">Download JSON</button><button class="button hidden" id="exportSvg">SVG</button><button class="button hidden" id="exportPng">PNG</button><input id="projectFile" type="file" accept="application/json,.json" hidden></div>
         </div>
         <div class="hidden" aria-hidden="true"><button id="mode2d" aria-selected="false"></button><button id="mode3d" aria-selected="true"></button></div>
-        <h2 class="designer-card-title">Draw It · 3D Modeling Workspace</h2>
+        <h2 class="designer-card-title">3D to 2D · 3D Modeling Workspace</h2>
         <div class="advanced-editor hidden" id="editor2d" aria-label="Legacy 2D workspace">
           <aside class="vector-tools" aria-label="Alat geometri">
             <div class="tools-title">Tools</div>
@@ -331,7 +331,7 @@
           </aside>
           <div class="vector-center">
             <div class="vector-toolbar"><button class="button" id="undoGeometry" title="Undo">Undo</button><button class="button" id="redoGeometry" title="Redo">Redo</button><button class="button" id="zoomOut">Zoom −</button><button class="button" id="zoomIn">Zoom +</button><button class="button" id="fitGeometry">Fit</button><button class="button" id="bringFront">Bring front</button><button class="button" id="sendBack">Send back</button><label class="snap-control"><input id="snapGrid" type="checkbox" checked> Snap</label></div>
-            <div class="vector-canvas-wrap"><svg id="geometrySvg" viewBox="0 0 1000 680" data-tool="select" aria-label="Draw It vector geometry canvas">
+            <div class="vector-canvas-wrap"><svg id="geometrySvg" viewBox="0 0 1000 680" data-tool="select" aria-label="Kanvas geometri 3D to 2D">
               <defs><pattern id="geometryGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M 25 0 L 0 0 0 25" fill="none" stroke="#e8eef3" stroke-width="1"/></pattern></defs>
               <rect width="1000" height="680" fill="#fff"/><g id="geometryWorld"><rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#geometryGrid)" pointer-events="none"/><g id="geometryFaces"></g><g id="geometryOverlay"></g></g>
             </svg></div>
@@ -353,7 +353,7 @@
 
       <section id="netsView" class="hidden">
         <div class="page-heading">
-          <div><p class="page-kicker">Belajar bentuk ruang</p><h1>Jaring dan lipatan</h1><p class="subheading">Pilih bentuk untuk melihat jaring bernomor, lalu lipat bidang satu per satu langsung di sini.</p></div>
+          <div><p class="page-kicker">Workspace / Modul</p><h1>Modul</h1><p class="subheading">Pilih bentuk untuk melihat jaring bernomor, lalu lipat bidang satu per satu langsung di sini.</p></div>
         </div>
         <div class="category-tabs" role="tablist" aria-label="Kategori bangun ruang">
           <button class="category-tab active" role="tab" aria-selected="true" data-category="platonic">Platonic</button>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Ruang kerja sederhana untuk menggambar dan melihat ide dalam bentuk 3D.">
-  <title>Menjadi 3D — Ruang gambar</title>
+  <title>Halaman Bentuk — Belajar Geometri 2D dan 3D</title>
   <link rel="stylesheet" href="./styles/workspace-layout.css">
   <style>
     :root {
@@ -55,7 +55,17 @@
     .eyebrow::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--violet); }
     .preview-card { min-height:250px; position:relative; display:grid; place-items:center; border:1px solid #e0e7ee; border-radius:10px; background:radial-gradient(ellipse at 50% 55%,#e9f3fb,#f8fafc 70%); }
     .preview-grid { position:absolute; inset:0; opacity:.5; background-image:linear-gradient(#d7e4ef 1px,transparent 1px),linear-gradient(90deg,#d7e4ef 1px,transparent 1px); background-size:22px 22px; mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent); }
-    .preview-caption { position:absolute; left:17px; bottom:13px; color:#8293a3; font-size:10px; }
+    #foldDemo { position:relative; width:100%; max-height:360px; filter:drop-shadow(0 10px 9px #23528b22); }
+    .demo-controls { position:relative; display:flex; width:100%; gap:10px; align-items:center; padding:12px 16px; color:#31567e; font-size:12px; font-weight:700; background:#ffffffdb; border-top:1px solid var(--line); }
+    #demoPlay { min-width:66px; justify-content:center; }
+    #demoAngle { flex:1; min-width:32px; width:0; accent-color:#236fce; cursor:pointer; }
+    #demoDegrees { min-width:3ch; font-variant-numeric:tabular-nums; text-align:right; }
+    #homeView .preview-card { overflow:hidden; grid-template-columns:minmax(0,1fr); }
+    #homeView .feature span { font-size:13px; }
+    #homeView .feature b { font-size:14px; }
+    #homeView .dashboard-copy p { color:#52667b; line-height:1.6; }
+    @media(max-width:1100px){ #homeView .dashboard-card {grid-template-columns:minmax(0,1fr);gap:24px} }
+    @media(max-width:480px){ #homeView .dashboard-card {padding:16px} .demo-controls {gap:6px;padding:9px} }
     .feature-row { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px; }
     .feature { padding:17px; border:1px solid var(--line); border-radius:9px; background:#fff; }
     .feature b { display:block; margin:0 0 5px; font-size:12px; }
@@ -267,7 +277,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#home" aria-label="Menjadi 3D home"><span class="brand-mark">3D</span><span>Menjadi 3D</span></a>
+    <a class="brand" href="#home" data-view="home" aria-label="Dashboard Halaman Bentuk"><span class="brand-mark">3D</span><span>Halaman Bentuk</span></a>
     <div class="top-right"><span class="credit">Made by Noer Fajrin</span><span class="avatar" aria-label="Noer Fajrin">NF</span></div>
   </header>
   <div class="layout">
@@ -281,24 +291,34 @@
 
     <main>
       <section id="homeView">
-        <div class="page-heading">
-          <div><p class="page-kicker">Dashboard</p><h1>Ruang ide kamu</h1><p class="subheading">Selamat datang di Menjadi 3D. Membentuk dari bentuk, buat 3D-mu, temukan cara bagaimana ia terbentuk!</p></div>
-          <button class="button dark" data-view="draw">✎ &nbsp;3D to 2D</button>
-        </div>
+        <div class="page-heading"><h1>Dashboard</h1></div>
         <div class="dashboard-card">
           <div class="dashboard-copy">
-            <span class="eyebrow">Dari gambar ke bentuk</span>
-            <h2>Wujudkan ide dari garis pertama.</h2>
-            <p>Ini adalah ruang untuk mendesain gambar 2D dan mengeksplorasi bentuk tiga dimensi. Buat sketsa sederhana, lihat pratinjau 3D, lalu simpan hasilnya sebagai PDF.</p>
+            <span class="eyebrow">Halaman Bentuk</span>
+            <h2>Dari ruang ke bidang,<br>dari bidang ke ruang.</h2>
+            <p>Halaman Bentuk adalah media belajar interaktif gratis untuk mahasiswa. Jelajahi hubungan bentuk 2D dan 3D langsung di browser.</p>
+            <p>Putar model, bentangkan permukaannya menjadi jaring-jaring, lalu lipat kembali untuk melihat bagaimana setiap sisi bertemu.</p>
             <button class="button primary" data-view="draw">Buka 3D to 2D <span aria-hidden="true">→</span></button>
+            <button class="button" data-view="nets">Lihat Modul</button>
           </div>
-          <div class="preview-card" aria-hidden="true"><div class="preview-grid"></div><span class="preview-caption">Ide sederhana, kemungkinan tanpa batas</span></div>
+          <div class="preview-card">
+            <div class="preview-grid" aria-hidden="true"></div>
+            <svg id="foldDemo" viewBox="0 0 440 300" role="img" aria-label="Enam persegi melipat menjadi kubus lalu terbuka kembali"></svg>
+            <div class="demo-controls">
+              <button type="button" class="button" id="demoPlay">Jeda</button>
+              <label for="demoAngle">2D</label>
+              <input id="demoAngle" type="range" min="0" max="90" value="0" aria-label="Sudut lipatan kubus">
+              <label for="demoAngle">3D</label>
+              <output for="demoAngle" id="demoDegrees" aria-live="off">0°</output>
+            </div>
+          </div>
         </div>
         <div class="feature-row">
-          <div class="feature"><b>01 · Gambar 2D</b><span>Gunakan alat sederhana untuk membuat sketsa.</span></div>
-          <div class="feature"><b>02 · Lihat dalam 3D</b><span>Putar pratinjau untuk melihat dari berbagai sudut.</span></div>
-          <div class="feature"><b>03 · Simpan hasil</b><span>Ekspor lembar kerja sebagai PDF.</span></div>
+          <div class="feature"><b>01 · Pilih bentuk</b><span>Mulai dengan kubus, tabung, atau salah satu dari 21 bentuk yang tersedia.</span></div>
+          <div class="feature"><b>02 · Bentangkan dan lipat</b><span>Geser pengatur lipatan untuk mengamati perubahan bentuk tahap demi tahap.</span></div>
+          <div class="feature"><b>03 · Unduh jaring-jaring</b><span>Simpan pola 2D dalam format SVG untuk dicetak atau dipelajari kembali.</span></div>
         </div>
+        <script defer src="./ui/dashboard-fold.js"></script>
       </section>
 
       <section id="drawView" class="hidden">
@@ -382,7 +402,7 @@
     </div>
   </div>
   <div class="modal" id="netModal" role="dialog" aria-modal="true" aria-labelledby="netTitle"><div class="modal-card net-modal-card"><div class="modal-head"><h2 id="netTitle">Jaring papercraft</h2><button class="close-button" id="closeNet" aria-label="Tutup">×</button></div><p class="unfold-summary" id="netSummary"></p><section id="netFaceRoles" class="net-face-roles hidden" aria-label="Peran bidang sebelum folding"></section><div id="netBoxLayout" class="net-box-layout hidden"><div id="net3dPreview" class="net-3d-preview"></div><div class="unfold-sheet-wrap" id="netBoxSheet"></div></div><div class="unfold-sheet-wrap" id="netSheet"></div><div class="fold-controls"><label class="hidden" id="netFacetControl">Segmen permukaan cekung <input id="netFacetSegments" type="range" min="4" max="36" step="2" value="12"><span id="netFacetValue">12</span></label><button class="button hidden" id="applyNetFacetSegments">Terapkan segmen</button><button class="button primary hidden" id="netFold3d">Lipat ke 3D</button><button class="button hidden" id="netUnfold2d">Bentangkan ke 2D</button><label class="hidden" id="netProgressLabel">Progres <input id="netFoldProgress" type="range" min="0" max="100" value="0"></label><button class="button" id="splitNetSheets">Susun panel terpisah</button><button class="button primary" id="downloadNetSvg">Unduh SVG</button><button class="button" id="closeNetBottom">Tutup</button></div></div></div>
-  <footer>© 2026 Menjadi 3D · Belajar, mencoba, berkarya. · Made by Noer Fajrin</footer>
+  <footer>© 2026 Halaman Bentuk · Belajar, mencoba, berkarya. · Made by Noer Fajrin</footer>
 
   <div class="modal" id="modelModal" role="dialog" aria-modal="true" aria-labelledby="modelTitle">
     <div class="modal-card">

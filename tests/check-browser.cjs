@@ -2,6 +2,20 @@ const http=require('node:http'),fs=require('node:fs'),os=require('node:os'),path
 async function verify(){
   try{
     const button=id=>document.getElementById(id);
+    const demo=button('foldDemo'), angle=button('demoAngle');
+    if(demo.children.length!==6||!demo.clientWidth)throw Error('Missing dashboard demo');
+    const positions=new Set();
+    for(const value of [0,45,90,45,0]){
+      angle.value=value;
+      angle.dispatchEvent(new Event('input'));
+      if(button('demoDegrees').value!==value+'°'||button('demoPlay').textContent!=='Putar')throw Error('Dashboard controls');
+      const shape=[...demo.children].map(p=>p.getAttribute('points')).join(' ');
+      if(/NaN|Infinity/.test(shape))throw Error('Invalid projection');
+      positions.add(shape);
+    }
+    if(positions.size!==3)throw Error('Fold reversal');
+    button('demoPlay').click();
+    if(button('demoPlay').textContent!=='Jeda')throw Error('Resume failed');
     document.querySelector('[data-view="draw"]').click();
     const report=[];
     const check=()=>{

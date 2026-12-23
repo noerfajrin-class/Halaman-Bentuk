@@ -21,7 +21,27 @@ async function verify(){
       button(id).value=value;
       button(id).dispatchEvent(new Event(event));
     };
-    button('nbStart').click();
+    const start=button('nbStart');
+    const sides=()=>document.querySelector('#nbSheet polygon').points.numberOfItems;
+    for(const n of [3,4,7,8,32]){
+      change('nbSides',n,'input');start.click();
+      if(sides()!==n)throw Error('Polygon count');
+      button('nbUndo').click();
+    }
+    change('nbType','semi');start.click();
+    if(sides()!==73||document.querySelectorAll('#nbSheet [data-parent]').length!==1)throw Error('Semicircle');
+    button('nbUndo').click();
+    change('nbType','arc');change('nbWidth',9,'input');start.click();
+    if(!button('nbHint').classList.contains('error'))throw Error('Invalid radius');
+    change('nbWidth',2,'input');change('nbSweep',130,'input');start.click();
+    if(sides()!==106||document.querySelectorAll('#nbSheet [data-parent]').length!==2)throw Error('Ring sector');
+    change('nbType','rectangle');
+    document.querySelector('#nbSheet [data-side="0"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    change('nbProgress',100,'input');
+    if(button('nbFace').options.length!==2)throw Error('Arc hinge');
+    button('nbUndo').click();button('nbUndo').click();
+    change('nbType','regular');change('nbSides',4,'input');
+    start.click();
     for(const [parent,side] of [[0,0],[0,1],[0,2],[0,3],[3,2]]){
       const plus=document.querySelector('#nbSheet [data-parent="'+parent+'"][data-side="'+side+'"]');
       if(!plus)throw Error('Missing hinge target');

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {addFace,freeEdges,hierarchy,fold,inspect} from '../folding/net-hinges.js';
+import {addFace,freeEdges,hierarchy,fold,inspect} from '../folding/net-hinges.js?v=arcs1';
 
 const el=name=>document.getElementById('nb'+name);
 const empty=()=>({faces:[],links:[],root:0,steps:[]});
@@ -14,18 +14,57 @@ function message(text,error=false){
   el('Hint').textContent=text;
   el('Hint').classList.toggle('error',error);
 }
-function append(target,parent,side,type,size,height,angle=90){
-  const id=addFace(target,parent,side,type,size,height,angle);
-  target.steps.push({parent,side,type,size,height});
+function append(target,parent,side,type,size,height,angle=90,sweep=130){
+  const id=addFace(target,parent,side,type,size,height,angle,sweep);
+  target.steps.push({parent,side,type,size,height,sweep});
   return id;
 }
+function parameters(){
+  const kind=el('Type').value;
+  const type=kind==='regular'?el('Sides').value:kind;
+  const size=net.faces.length?net.steps[0].size:el(kind==='arc'?'Width':'Size').valueAsNumber;
+  const height=kind==='arc'?el('Radius').valueAsNumber:
+    ['rectangle','triangle'].includes(kind)?el('Height').valueAsNumber:size;
+  return [type,size,height,90,kind==='arc'?el('Sweep').valueAsNumber:130];
+}
+function updateForm(event){
+  const kind=el('Type').value,arc=kind==='arc',first=!net.faces.length;
+  el('SidesLabel').hidden=kind!=='regular';
+  el('SizeLabel').hidden=!first||arc;
+  el('Measure').textContent=kind==='semi'?'Diameter (cm)':kind==='triangle'?'Alas (cm)':'Panjang sisi (cm)';
+  el('Start').hidden=!first;
+  el('HeightLabel').hidden=!['rectangle','triangle'].includes(kind);
+  el('RadiusLabel').hidden=el('SweepLabel').hidden=!arc;
+  el('WidthLabel').hidden=!arc||!first;
+  const sample=el('Sample');
+  sample.replaceChildren();
+  try{
+    const model=empty(),args=parameters();
+    if(!first){
+      // Preview the hovered hinge, otherwise use the selected face's first free edge.
+      const button=event?.target?.closest('[data-parent]');
+      const parent=button?Number(button.dataset.parent):selected;
+      const side=button?Number(button.dataset.side):freeEdges(net,parent)[0];
+      if(side!==undefined){
+        const face=net.faces[parent],a=face[side],b=face[(side+1)%face.length];
+        args[1]=Math.max(.1,Math.min(1000,Math.hypot(a[0]-b[0],a[1]-b[1])));
+      }
+    }
+    append(model,0,0,...args);
+    const points=model.faces[0],xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+    const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
+    const scale=Math.min(96/w,64/h);
+    const preview=points.map(([x,y])=>[56+(x-Math.min(...xs)-w/2)*scale,40+(y-Math.min(...ys)-h/2)*scale]);
+    sample.innerHTML='<polygon fill="#337fc9" stroke="#195896" stroke-linejoin="round" points="'+preview.join(' ')+'"/>';
+    message(first?(arc?'Tebal adalah selisih radius luar dan radius dalam.':'Isi ukuran, lalu klik Buat alas.'):(
+      arc?'Klik + pada rusuk lurus. Tebal mengikuti panjang rusuk itu.':
+      kind==='semi'?'Klik + pada rusuk yang akan menjadi diameter.':'Klik + untuk menyambung bidang. Panjang sisi sambungan mengikuti rusuk yang dipilih.'));
+  }catch(e){message(e.message,true);}
+}
 function insert(parent=0,side=0){
-  const type=el('Type').value;
-  const size=net.faces.length?net.steps[0].size:Number(el('Size').value);
-  const height=['rectangle','triangle'].includes(type)?Number(el('Height').value):size;
   const next=structuredClone(net);
   try{
-    const id=append(next,parent,side,type,size,height);
+    const id=append(next,parent,side,...parameters());
     save();net=next;selected=id;refresh();
   }catch(e){message(e.message,true);}
 }
@@ -55,7 +94,9 @@ function drawSheet(){
   const sides=[],buttons=[];
   const panels=net.faces.map((face,i)=>{
     const pts=face.map(xy);
-    const [x,y]=[0,1].map(k=>pts.reduce((s,p)=>s+p[k]/pts.length,0));
+    const mid=Math.floor(pts.length/4);
+    const [x,y]=net.kinds[i]==='arc'?midpoint(pts[mid+1],pts[pts.length-mid]):
+      [0,1].map(k=>pts.reduce((s,p)=>s+p[k]/pts.length,0));
     for(const j of freeEdges(net,i)){
       const a=pts[j],b=pts[(j+1)%pts.length],m=midpoint(a,b);
       const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);
@@ -77,6 +118,9 @@ function choose(event){
   else insert(Number(g.dataset.parent),Number(g.dataset.side));
 }
 sheet.onclick=choose;
+for(const name of ['pointerover','focusin'])sheet.addEventListener(name,e=>{
+  if(e.target.closest('[data-parent]'))updateForm(e);
+});
 sheet.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();choose(e);}};
 
 const mount=el('Scene'),scene=new T.Scene();
@@ -98,9 +142,9 @@ function rebuild(){
   net.faces.forEach((face,i)=>{
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.BufferAttribute(new Float32Array(face.length*3),3));
-    const indices=[];
-    for(let j=1;j<face.length-1;j++)indices.push(0,j+1,j);
-    g.setIndex(indices);
+    const contour=face.map(([x,y])=>new T.Vector2(x,y));
+    const triangles=T.ShapeUtils.triangulateShape(contour,[]);
+    g.setIndex(triangles.flatMap(([a,b,c])=>[a,c,b]));
     const outline=new T.BufferGeometry();
     outline.setAttribute('position',g.attributes.position);
     group.add(new T.Mesh(g,new T.MeshStandardMaterial({color:color(i),side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})),
@@ -133,7 +177,7 @@ function drawModel(){
   status.classList.remove('ok');
   if(!faces.length)status.textContent='Buat alas untuk memulai simulasi.';
   else if(progress===100){
-    const result=inspect(faces);
+    const result=inspect(faces,net.kinds);
     status.classList.toggle('ok',result.paired);
     status.textContent=result.collision?'Ada bidang berhimpit atau berpotongan. Periksa sudut dan arah.':result.paired?'Semua rusuk berpasangan.':result.open?result.open+' rusuk belum berpasangan. Periksa sudut dan arah.':'Bentuk masih datar.';
   }else status.textContent='Alas tetap di bidang '+(net.root+1)+'. Lipat hingga 100% untuk memeriksa rusuk.';
@@ -168,8 +212,6 @@ function refresh(){
   el('Count').textContent=count+' bidang · '+net.links.length+' engsel';
   el('Face').replaceChildren(...net.faces.map((_,i)=>new Option('Bidang '+(i+1)+(i===net.root?' · Alas':''),i)));
   el('Face').value=selected;
-  el('SizeLabel').hidden=el('Start').hidden=!!count;
-  el('HeightLabel').hidden=!['rectangle','triangle'].includes(el('Type').value);
   el('Angle').disabled=el('Direction').disabled=el('Root').disabled=!link;
   el('Angle').value=link?Math.abs(link.angle):0;
   el('Direction').value=link&&(link.angle<0||Object.is(link.angle,-0))?'-1':'1';
@@ -178,11 +220,12 @@ function refresh(){
   el('Undo').disabled=!history.length;
   el('Download').disabled=el('Face').disabled=!count;
   el('Progress').disabled=el('Play').disabled=count<2;
-  message(count?'Klik + untuk menyambung bidang baru. Pilih bidang bernomor untuk mengatur engselnya.':'Pilih bentuk dan panjang rusuk pertama. Semua ukuran dalam cm.');
+  updateForm();
   drawSheet();rebuild();show(progress);
 }
-el('Type').onchange=refresh;
-el('Start').onclick=()=>insert();
+el('Form').oninput=updateForm;
+el('Type').onchange=updateForm;
+el('Form').onsubmit=e=>{e.preventDefault();if(!net.faces.length)insert();};
 el('Face').onchange=e=>{selected=Number(e.target.value);refresh();};
 el('Root').onclick=()=>{save();net.root=selected;refresh();};
 el('Angle').onchange=el('Direction').onchange=()=>{
@@ -197,7 +240,7 @@ el('Example').onclick=()=>reset(true);
 el('Remove').onclick=()=>{
   save();
   const id=selected,parent=net.steps[id].parent;
-  net.faces.splice(id,1);net.steps.splice(id,1);
+  net.faces.splice(id,1);net.kinds.splice(id,1);net.steps.splice(id,1);
   net.links=net.links.filter(l=>l.b!==id);
   for(const l of net.links){if(l.a>id)l.a--;if(l.b>id)l.b--;}
   for(const step of net.steps)if(step.parent>id)step.parent--;
@@ -219,9 +262,9 @@ el('File').onchange=async e=>{
     if(file.size>100000)throw Error();
     const data=JSON.parse(await file.text()),next=empty();
     if(data.format!=='halaman-bentuk-net-v1'||!Array.isArray(data.steps)||data.steps.length>80)throw Error();
-    for(const {parent,side,type,size,height,angle} of data.steps){
+    for(const {parent,side,type,size,height,angle,sweep} of data.steps){
       if(!Number.isInteger(parent)||parent<0||parent>=Math.max(1,next.faces.length)||!Number.isInteger(side)||typeof type!=='string')throw Error();
-      append(next,parent,side,type,size,height,angle);
+      append(next,parent,side,type,size,height,angle,sweep);
     }
     if(!Number.isInteger(data.root)||!next.faces[data.root])throw Error();
     save();net=next;selected=net.root=data.root;progress=0;refresh();

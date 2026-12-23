@@ -389,17 +389,24 @@
             <button class="button" id="nbDownload">Download JSON</button>
           </div>
         </div>
-        <div class="nb-tools">
-          <label>Bidang baru<select id="nbType">
-            <option value="4">Persegi</option><option value="rectangle">Persegi panjang</option>
-            <option value="3">Segitiga sama sisi</option><option value="triangle">Segitiga sama kaki</option>
-            <option value="5">Segi lima beraturan</option><option value="6">Segi enam beraturan</option><option value="8">Segi delapan beraturan</option>
+        <form class="nb-tools" id="nbForm" novalidate>
+          <svg id="nbSample" viewBox="0 0 112 80" aria-label="Pratinjau bentuk" role="img"></svg>
+          <label>Jenis bidang<select id="nbType">
+            <option value="regular">Poligon beraturan</option>
+            <option value="rectangle">Persegi panjang</option>
+            <option value="triangle">Segitiga sama kaki</option>
+            <option value="semi">Setengah lingkaran</option>
+            <option value="arc">Juring cincin</option>
           </select></label>
-          <label id="nbSizeLabel">Rusuk awal (cm)<input type="number" id="nbSize" min=".1" max="1000" step="any" value="4"></label>
+          <label id="nbSidesLabel">Jumlah sisi<input id="nbSides" type="number" min="3" max="32" step="1" value="4"></label>
+          <label id="nbSizeLabel"><span id="nbMeasure">Panjang sisi (cm)</span><input type="number" id="nbSize" min=".1" max="1000" step="any" value="4"></label>
           <label id="nbHeightLabel" hidden>Tinggi (cm)<input type="number" id="nbHeight" min=".1" max="1000" step="any" value="4"></label>
-          <button class="button primary" id="nbStart">Buat alas</button>
+          <label id="nbRadiusLabel" hidden>Radius luar (cm)<input id="nbRadius" type="number" min=".2" max="1000" step="any" value="8"></label>
+          <label id="nbWidthLabel" hidden>Tebal (cm)<input id="nbWidth" type="number" min=".1" max="1000" step="any" value="2"></label>
+          <label id="nbSweepLabel" hidden>Sudut busur (°)<input id="nbSweep" type="number" min="1" max="359" step="any" value="130"></label>
+          <button type="submit" class="button primary" id="nbStart">Buat alas</button>
           <p id="nbHint" role="status"></p>
-        </div>
+        </form>
         <div class="nb-panes">
           <div class="nb-panel">
             <div class="nb-heading"><strong>Bentangan 2D</strong><span id="nbCount"></span></div>

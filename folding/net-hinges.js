@@ -6,15 +6,36 @@ const cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u];
 const edge=(p,i)=>[p[i],p[(i+1)%p.length]];
 const eps=1e-7;
 
-// Convex faces have consistent winding. A new face traverses the parent's
+// Flat faces have consistent winding. A new face traverses the parent's
 // edge backwards so that their interiors lie on opposite sides.
-function polygon(a,b,type,height) {
+function polygon(a,b,type,height,sweep) {
   const [x,y]=unit(sub(b,a)), size=length(sub(b,a));
   const local=(u,v)=>[a[0]+u*x-v*y,a[1]+u*y+v*x,0];
   if(type==='triangle')return [a,b,local(size/2,height)];
   if(type==='rectangle')return [a,b,local(size,height),local(0,height)];
+  if(type==='semi'){
+    const points=[a,b];
+    for(let i=1;i<72;i++){
+      const t=Math.PI*i/72;
+      points.push(local(size*(1+Math.cos(t))/2,size*Math.sin(t)/2));
+    }
+    return points;
+  }
+  if(type==='arc'){
+    if(!Number.isFinite(sweep)||sweep<1||sweep>359)throw Error('Sudut busur harus 1–359°.');
+    if(height-size<.09999999)throw Error('Radius luar harus melebihi tebal atau panjang rusuk sambungan minimal 0,1 cm.');
+    const n=Math.max(4,Math.ceil(sweep/2.5)),inner=height-size;
+    const at=(r,i)=>{
+      const t=sweep*Math.PI*i/(180*n);
+      return local(r*Math.cos(t)-inner,r*Math.sin(t));
+    };
+    const points=[a,b];
+    for(let i=1;i<=n;i++)points.push(at(height,i));
+    for(let i=n;i>0;i--)points.push(at(inner,i));
+    return points;
+  }
   const n=Number(type);
-  if(![3,4,5,6,8].includes(n))throw Error('Bentuk tidak dikenali.');
+  if(!Number.isInteger(n)||n<3||n>32)throw Error('Masukkan jumlah sisi berupa bilangan bulat dari 3 sampai 32.');
   const points=[a,b];
   let u=size,v=0;
   for(let i=1;i<n-1;i++){
@@ -33,22 +54,48 @@ function overlaps(a,b){
     return Math.min(Math.max(...A),Math.max(...B))-Math.max(Math.min(...A),Math.min(...B))>eps;
   }));
 }
-export function addFace(net,parent,side,type,size,height,angle=90){
+// An annular sector is concave. Test each convex strip independently
+// so faces in its empty middle do not count as overlaps.
+function pieces(p,type){
+  if(type!=='arc')return [p];
+  const n=p.length/2-1;
+  return Array.from({length:n},(_,i)=>[p[i? p.length-i:0],p[i+1],p[i+2],p[p.length-i-1]]);
+}
+function contact(a,b,at,bt,test){
+  const parts=pieces(b,bt);
+  return pieces(a,at).some(p=>parts.some(q=>{
+    if([0,1,2].some(k=>Math.max(...p.map(v=>v[k]))<Math.min(...q.map(v=>v[k]))-eps ||
+       Math.max(...q.map(v=>v[k]))<Math.min(...p.map(v=>v[k]))-eps))return false;
+    return test(p,q);
+  }));
+}
+export function addFace(net,parent,side,type,size,height,angle=90,sweep=130){
   if(net.faces.length>=80)throw Error('Maksimal 80 bidang per jaring.');
   if(![height,size].every(n=>Number.isFinite(n)&&n>=.1&&n<=1000))throw Error('Ukuran harus 0,1 sampai 1000 cm.');
   if(!Number.isFinite(angle)||Math.abs(angle)>180)throw Error('Sudut harus antara −180° dan 180°.');
   const first=!net.faces.length;
   if(!first && !freeEdges(net,parent).includes(side))throw Error('Pilih rusuk yang masih bebas.');
   const [a,b]=first?[[0,0,0],[size,0,0]]:edge(net.faces[parent],side).reverse();
-  const points=polygon(a,b,type,height);
-  if(net.faces.some(p=>overlaps(p,points)))throw Error('Bidang bertumpuk di 2D. Pilih rusuk lain atau ubah ukuran.');
+  const points=polygon(a,b,type,height,sweep);
+  if(first&&(type==='arc'||type==='semi')){
+    const phi=type==='semi'?Math.PI:-Math.PI/2-sweep*Math.PI/360;
+    for(const p of points){
+      const [x,y]=p;
+      p[0]=x*Math.cos(phi)-y*Math.sin(phi);
+      p[1]=x*Math.sin(phi)+y*Math.cos(phi);
+    }
+  }
+  net.kinds??=[];
+  if(net.faces.some((p,i)=>contact(p,points,net.kinds[i],type,overlaps)))throw Error('Bidang bertumpuk di 2D. Pilih rusuk lain atau ubah ukuran.');
   const id=net.faces.length;
   if(!first)net.links.push({a:parent,b:id,side,angle});
-  net.faces.push(points);
+  net.faces.push(points);net.kinds.push(type);
   return id;
 }
 export function freeEdges(net,id){
-  return net.faces[id].map((_,i)=>i).filter(i=>!net.links.some(l=>
+  const poly=net.faces[id],kind=net.kinds?.[id];
+  const straight=kind==='arc'?[0,poly.length/2]:kind==='semi'?[0]:poly.map((_,i)=>i);
+  return straight.filter(i=>!net.links.some(l=>
     (l.a===id&&l.side===i)||(l.b===id&&i===0)));
 }
 export function hierarchy(net){
@@ -106,12 +153,14 @@ export function intersects(a,b){
   return true;
 }
 
-export function inspect(faces){
+export function inspect(faces,kinds=[]){
   const same=(a,b)=>length(sub(a,b))<eps;
-  const edges=faces.flatMap(poly=>poly.map((_,i)=>edge(poly,i)));
-  const open=edges.filter(([a,b])=>edges.filter(([u,v])=>same(a,v)&&same(b,u)).length!==1 ||
+  const edges=faces.flatMap((poly,i)=>kinds[i]==='arc'?[edge(poly,0),edge(poly,poly.length/2)]:
+    kinds[i]==='semi'?[edge(poly,0)]:poly.map((_,j)=>edge(poly,j)));
+  const arcs=kinds.reduce((n,k)=>n+(k==='arc'?2:k==='semi'?1:0),0);
+  const open=arcs+edges.filter(([a,b])=>edges.filter(([u,v])=>same(a,v)&&same(b,u)).length!==1 ||
     edges.filter(([u,v])=>same(a,u)&&same(b,v)).length!==1).length;
-  const collision=faces.some((p,i)=>faces.slice(i+1).some(q=>intersects(p,q)));
+  const collision=faces.some((p,i)=>faces.slice(i+1).some((q,j)=>contact(p,q,kinds[i],kinds[i+j+1],intersects)));
   let volume=0;
   for(const p of faces)for(let j=1;j<p.length-1;j++)volume+=dot(p[0],cross(p[j],p[j+1]))/6;
   return {open,collision,paired:!open&&!collision&&Math.abs(volume)>eps};

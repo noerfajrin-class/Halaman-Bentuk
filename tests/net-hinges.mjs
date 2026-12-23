@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {cube,addFace,fold,inspect,hierarchy,intersects} from '../folding/net-hinges.js';
+import {cube,addFace,fold,inspect,hierarchy,intersects,freeEdges} from '../folding/net-hinges.js';
 const net=cube();
 for(let i=0;i<6;i++){
   net.root=i;
@@ -36,3 +36,23 @@ assert.ok(intersects(sq,[[1,0,-1],[1,2,-1],[1,2,1],[1,0,1]]));
 assert.ok(!intersects(sq,sq.map(([x,y,z])=>[x+2,y,z])));
 assert.ok(!intersects(sq,sq.map(([x,y,z])=>[x,y,z+1])));
 console.log('Final intersections and shared edges passed');
+
+for(const sweep of [1,90,130,180,270,359]){
+  const ring={faces:[],links:[],root:0};
+  addFace(ring,0,0,'arc',2,8,90,sweep);
+  const p=ring.faces[0];
+  assert.deepEqual(freeEdges(ring,0),[0,p.length/2]);
+  const area=p.reduce((a,[x,y],i)=>a+x*p[(i+1)%p.length][1]-y*p[(i+1)%p.length][0],0)/2;
+  assert.ok(Math.abs(area/(28*Math.PI*sweep/360)-1)<.001);
+  if(sweep<=180){
+    addFace(ring,0,0,'rectangle',2,3);
+    const end=fold(ring,1);
+    assert.equal(inspect(end,ring.kinds).collision,false);
+    assert.ok(Math.abs(end[1][2][2]-3)<1e-7);
+  }
+}
+const semi={faces:[],links:[],root:0};
+addFace(semi,0,0,'semi',6,6);
+assert.deepEqual(freeEdges(semi,0),[0]);
+assert.throws(()=>addFace(semi,0,1,'4',4,4),/bebas/);
+console.log('Annular sectors, hinge constraints and semicircle passed');

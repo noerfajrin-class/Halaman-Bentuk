@@ -26,3 +26,7 @@
 #buildView button:disabled,#buildView input:disabled,#buildView select:disabled {opacity:.5;cursor:default}
 #nbStatus.ok {color:#08735b;font-weight:650}
 @media(max-width:940px){.nb-panes{grid-template-columns:minmax(0,1fr)}.nb-tools{padding:12px;gap:10px}.nb-tools p{margin:0}}
+#nbForm {align-items:center}
+#nbSample {width:112px;height:80px;border:1px solid #cfe0ee;border-radius:9px;background:#f4f9ff}
+#nbForm #nbHint {flex-basis:100%;margin:0}
+#nbForm input {width:110px}

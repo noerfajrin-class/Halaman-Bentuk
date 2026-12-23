@@ -1,0 +1,125 @@
+const sub=(a,b)=>a.map((x,i)=>x-b[i]);
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const length=v=>Math.hypot(...v);
+const unit=v=>v.map(x=>x/length(v));
+const cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u];
+const edge=(p,i)=>[p[i],p[(i+1)%p.length]];
+const eps=1e-7;
+
+// Convex faces have consistent winding. A new face traverses the parent's
+// edge backwards so that their interiors lie on opposite sides.
+function polygon(a,b,type,height) {
+  const [x,y]=unit(sub(b,a)), size=length(sub(b,a));
+  const local=(u,v)=>[a[0]+u*x-v*y,a[1]+u*y+v*x,0];
+  if(type==='triangle')return [a,b,local(size/2,height)];
+  if(type==='rectangle')return [a,b,local(size,height),local(0,height)];
+  const n=Number(type);
+  if(![3,4,5,6,8].includes(n))throw Error('Bentuk tidak dikenali.');
+  const points=[a,b];
+  let u=size,v=0;
+  for(let i=1;i<n-1;i++){
+    u+=size*Math.cos(2*Math.PI*i/n);
+    v+=size*Math.sin(2*Math.PI*i/n);
+    points.push(local(u,v));
+  }
+  return points;
+}
+function overlaps(a,b){
+  return [a,b].every(poly=>poly.every((p,i)=>{
+    const [x,y]=sub(edge(poly,i)[1],p);
+    const axis=unit([-y,x,0]);
+    const range=points=>points.map(q=>dot(q,axis));
+    const A=range(a),B=range(b);
+    return Math.min(Math.max(...A),Math.max(...B))-Math.max(Math.min(...A),Math.min(...B))>eps;
+  }));
+}
+export function addFace(net,parent,side,type,size,height,angle=90){
+  if(net.faces.length>=80)throw Error('Maksimal 80 bidang per jaring.');
+  if(![height,size].every(n=>Number.isFinite(n)&&n>=.1&&n<=1000))throw Error('Ukuran harus 0,1 sampai 1000 cm.');
+  if(!Number.isFinite(angle)||Math.abs(angle)>180)throw Error('Sudut harus antara −180° dan 180°.');
+  const first=!net.faces.length;
+  if(!first && !freeEdges(net,parent).includes(side))throw Error('Pilih rusuk yang masih bebas.');
+  const [a,b]=first?[[0,0,0],[size,0,0]]:edge(net.faces[parent],side).reverse();
+  const points=polygon(a,b,type,height);
+  if(net.faces.some(p=>overlaps(p,points)))throw Error('Bidang bertumpuk di 2D. Pilih rusuk lain atau ubah ukuran.');
+  const id=net.faces.length;
+  if(!first)net.links.push({a:parent,b:id,side,angle});
+  net.faces.push(points);
+  return id;
+}
+export function freeEdges(net,id){
+  return net.faces[id].map((_,i)=>i).filter(i=>!net.links.some(l=>
+    (l.a===id&&l.side===i)||(l.b===id&&i===0)));
+}
+export function hierarchy(net){
+  const queue=[net.root], seen=new Set(queue), tree=[];
+  for(const parent of queue)for(const link of net.links){
+    const child=parent===link.a?link.b:parent===link.b?link.a:null;
+    if(child===null||seen.has(child))continue;
+    seen.add(child);queue.push(child);
+    tree.push({parent,child,link,side:child===link.b?0:link.side});
+  }
+  return tree;
+}
+
+// Compose each hinge rotation in the local sheet frame before applying
+// its parent's transform. Shared endpoints stay fixed along the hinge.
+export function fold(net,t){
+  if(t===0)return net.faces;
+  const transforms=[];
+  transforms[net.root]=p=>p;
+  for(const {parent,child,link,side} of hierarchy(net)){
+    const [a,b]=edge(net.faces[child],side),axis=unit(sub(b,a));
+    const angle=link.angle*t*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+    transforms[child]=p=>{
+      const v=sub(p,a),perp=cross(axis,v),along=dot(axis,v)*(1-c);
+      return transforms[parent](a.map((x,i)=>x+v[i]*c+perp[i]*s+axis[i]*along));
+    };
+  }
+  return net.faces.map((face,i)=>face.map(transforms[i]));
+}
+
+// Separating axes for convex polygons. Edge or vertex contact is allowed.
+// For coplanar faces also test axes in their shared plane.
+export function intersects(a,b){
+  const vectors=p=>p.map((v,i)=>unit(sub(edge(p,i)[1],v)));
+  const A=vectors(a),B=vectors(b);
+  const n=unit(cross(A[0],A[1])),m=unit(cross(B[0],B[1]));
+  if(length(cross(n,m))<1e-9){
+    if(Math.abs(dot(n,sub(b[0],a[0])))>eps)return false;
+    const v=cross(n,A[0]);
+    const project=p=>[dot(p,A[0]),dot(p,v),0];
+    return overlaps(a.map(project),b.map(project));
+  }
+  const separates=(axis,p,q)=>{
+    const r=q.map(v=>dot(axis,v));
+    const t=dot(axis,p[0]);
+    return Math.min(...r)>=t-eps || Math.max(...r)<=t+eps;
+  };
+  if(separates(n,a,b)||separates(m,b,a))return false;
+  for(const u of A)for(const v of B){
+    const axis=cross(u,v);
+    if(length(axis)<1e-9)continue;
+    const d=unit(axis),x=a.map(p=>dot(d,p)),y=b.map(p=>dot(d,p));
+    if(Math.max(...x)<=Math.min(...y)+eps || Math.max(...y)<=Math.min(...x)+eps)return false;
+  }
+  return true;
+}
+
+export function inspect(faces){
+  const same=(a,b)=>length(sub(a,b))<eps;
+  const edges=faces.flatMap(poly=>poly.map((_,i)=>edge(poly,i)));
+  const open=edges.filter(([a,b])=>edges.filter(([u,v])=>same(a,v)&&same(b,u)).length!==1 ||
+    edges.filter(([u,v])=>same(a,u)&&same(b,v)).length!==1).length;
+  const collision=faces.some((p,i)=>faces.slice(i+1).some(q=>intersects(p,q)));
+  let volume=0;
+  for(const p of faces)for(let j=1;j<p.length-1;j++)volume+=dot(p[0],cross(p[j],p[j+1]))/6;
+  return {open,collision,paired:!open&&!collision&&Math.abs(volume)>eps};
+}
+export function cube(size=4){
+  const net={faces:[],links:[],root:0};
+  addFace(net,0,0,'4',size,size);
+  for(let i=0;i<4;i++)addFace(net,0,i,'4',size,size);
+  addFace(net,3,2,'4',size,size);
+  return net;
+}

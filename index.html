@@ -274,6 +274,7 @@
       #geometrySvg { border:0; }
     }
    .net-face-roles{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:8px;margin:8px 0;padding:10px;border:1px solid #d7e2ec;border-radius:10px;background:#f7fafc}.net-face-roles label{display:grid;gap:4px;color:#52677b;font-size:12px}.net-face-roles select{min-width:0;padding:7px;border:1px solid #cbd7e2;border-radius:6px;background:white;color:#233c52}.net-role-help{grid-column:1/-1;margin:0;color:#66798a;font-size:11px}@media(max-width:700px){.net-face-roles{grid-template-columns:1fr}} .net-face-roles{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:8px;margin:8px 0;padding:10px;border:1px solid #d7e2ec;border-radius:10px;background:#f7fafc}.net-face-roles label{display:grid;gap:4px;color:#52677b;font-size:12px}.net-face-roles select{min-width:0;padding:7px;border:1px solid #cbd7e2;border-radius:6px;background:white;color:#233c52}.net-role-help{grid-column:1/-1;margin:0;color:#66798a;font-size:11px}@media(max-width:700px){.net-face-roles{grid-template-columns:1fr}}</style>
+  <link rel="stylesheet" href="./styles/net-editor.css">
 </head>
 <body>
   <header class="topbar">
@@ -285,6 +286,7 @@
       <p class="side-label">Workspace</p>
       <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>Dashboard</button>
       <button class="nav-item" data-view="draw"><span class="nav-icon">✎</span>3D to 2D</button>
+      <button class="nav-item" data-view="build"><span class="nav-icon">◫</span>2D to 3D</button>
       <button class="nav-item" data-view="nets"><span class="nav-icon">⬡</span>Modul</button>
       <div class="side-note"><strong>Mulai dari bentuk 3D</strong>Tambahkan primitive, ubah ukurannya, lalu susun model.</div>
     </aside>
@@ -299,6 +301,7 @@
             <p>Halaman Bentuk adalah media belajar interaktif gratis untuk mahasiswa. Jelajahi hubungan bentuk 2D dan 3D langsung di browser.</p>
             <p>Putar model, bentangkan permukaannya menjadi jaring-jaring, lalu lipat kembali untuk melihat bagaimana setiap sisi bertemu.</p>
             <button class="button primary" data-view="draw">Buka 3D to 2D <span aria-hidden="true">→</span></button>
+            <button class="button" data-view="build">Buka 2D to 3D</button>
             <button class="button" data-view="nets">Lihat Modul</button>
           </div>
           <div class="preview-card">
@@ -371,6 +374,53 @@
         <div class="hidden" aria-hidden="true"><input id="colorPicker" type="color" value="#3386cf"><input id="sizePicker" type="range" min="1" max="24" value="4"><span id="sizeValue">4</span><button id="clearCanvas"></button><canvas id="drawingCanvas"></canvas></div>
       </section>
 
+      <section id="buildView" class="hidden">
+        <div class="page-heading">
+          <div><p class="page-kicker">Workspace / 2D to 3D</p><h1>2D to 3D</h1></div>
+          <div class="net-actions">
+            <button class="button" id="nbNew">Baru</button>
+            <button class="button" id="nbUndo">Urungkan</button>
+            <button class="button" id="nbExample">Contoh kubus</button>
+            <button class="button" id="nbUpload">Upload JSON</button>
+            <input type="file" hidden id="nbFile" accept=".json,application/json">
+            <button class="button" id="nbDownload">Download JSON</button>
+          </div>
+        </div>
+        <div class="nb-tools">
+          <label>Bidang baru<select id="nbType">
+            <option value="4">Persegi</option><option value="rectangle">Persegi panjang</option>
+            <option value="3">Segitiga sama sisi</option><option value="triangle">Segitiga sama kaki</option>
+            <option value="5">Segi lima beraturan</option><option value="6">Segi enam beraturan</option><option value="8">Segi delapan beraturan</option>
+          </select></label>
+          <label id="nbSizeLabel">Rusuk awal (cm)<input type="number" id="nbSize" min=".1" max="1000" step="any" value="4"></label>
+          <label id="nbHeightLabel" hidden>Tinggi (cm)<input type="number" id="nbHeight" min=".1" max="1000" step="any" value="4"></label>
+          <button class="button primary" id="nbStart">Buat alas</button>
+          <p id="nbHint" role="status"></p>
+        </div>
+        <div class="nb-panes">
+          <div class="nb-panel">
+            <div class="nb-heading"><strong>Bentangan 2D</strong><span id="nbCount"></span></div>
+            <svg id="nbSheet" viewBox="0 0 480 400" aria-label="Editor jaring-jaring"></svg>
+            <div class="nb-foot"><span>Garis putus-putus menunjukkan engsel.</span><button class="button" id="nbRemove">Hapus bidang</button></div>
+          </div>
+          <div class="nb-panel">
+            <div class="nb-heading"><strong>Simulasi 3D</strong><span>Seret untuk memutar</span></div>
+            <div id="nbScene"></div>
+            <div class="nb-foot">
+              <button class="button primary" id="nbPlay">Lipat</button>
+              <input type="range" min="0" max="100" value="0" id="nbProgress" aria-label="Progres lipatan">
+              <output id="nbPercent">0%</output>
+            </div>
+          </div>
+        </div>
+        <div class="nb-tools">
+          <label>Bidang terpilih<select id="nbFace"></select></label>
+          <button class="button" id="nbRoot">Jadikan alas</button>
+          <label>Sudut (°)<input id="nbAngle" type="number" min="0" max="180" step="any" value="90"></label>
+          <label>Arah lipatan<select id="nbDirection"><option value="1">Ke atas</option><option value="-1">Ke bawah</option></select></label>
+          <p id="nbStatus"></p>
+        </div>
+      </section>
       <section id="netsView" class="hidden">
         <div class="page-heading">
           <div><p class="page-kicker">Workspace / Modul</p><h1>Modul</h1><p class="subheading">Pilih bentuk untuk melihat jaring bernomor, lalu lipat bidang satu per satu langsung di sini.</p></div>
@@ -463,6 +513,7 @@
       const enteringDraw = drawingView && drawView.classList.contains('hidden');
       drawView.classList.toggle('hidden', !drawingView);
       if (enteringDraw) drawView.dispatchEvent(new Event('draw-enter'));
+      document.getElementById('buildView').classList.toggle('hidden',view!=='build');
       netsView.classList.toggle('hidden', view !== 'nets');
       document.querySelectorAll('.sidebar .nav-item').forEach(button => button.classList.toggle('active', button.dataset.view === view));
       if (drawingView) requestAnimationFrame(resizeCanvas);
@@ -583,6 +634,7 @@
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/","three-bvh-csg":"https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.16/build/index.module.js","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.6.8/build/index.module.js"}}
   </script>
+  <script type="module" src="./ui/net-editor.js"></script>
   <script type="module">
     import { fitCameraToObjects, watchCanvasSize } from './ui/layout.js';
     import * as THREE from 'three';
@@ -892,7 +944,7 @@ function animateBoxFold(target){cancelAnimationFrame(netFoldFrame);const input=d
     document.getElementById('exportJson').addEventListener('click',()=>download('draw-it.json',new Blob([JSON.stringify(exportProject(),null,2)],{type:'application/json'})));
     document.getElementById('exportSvg').addEventListener('click',performExportSvg);document.getElementById('exportPng').addEventListener('click',performExportPng);
     document.getElementById('analyzeGeometry')?.addEventListener('click',()=>document.getElementById('validateNet').click());
-    window.addEventListener('keydown',event=>{if(event.code==='Space'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){geometryState.space=true;event.preventDefault();}if(event.ctrlKey&&event.key.toLowerCase()==='z'){event.preventDefault();undo();}if(event.ctrlKey&&event.key.toLowerCase()==='y'){event.preventDefault();redo();}if(event.ctrlKey&&event.key.toLowerCase()==='a'){event.preventDefault();geometryState.selected=new Set(geometryState.faces.map(f=>f.id));renderEditor();}if(event.ctrlKey&&event.key.toLowerCase()==='c'){geometryClipboard=[...geometryState.selected].map(getFace).filter(Boolean).map(f=>JSON.parse(JSON.stringify(f)));}if(event.ctrlKey&&event.key.toLowerCase()==='v'&&geometryClipboard.length){event.preventDefault();checkpoint();geometryState.selected.clear();for(const f of geometryClipboard){const copy=JSON.parse(JSON.stringify(f));copy.id=`face-${nextFaceId++}`;copy.faceId=copy.id;copy.sourceFaceId=copy.id;copy.faceNumber=nextNumber();copy.name=`${f.name} copy`;copy.faceName=copy.name;copy.position.x+=25;copy.position.y+=25;copy.layerOrder=Math.max(0,...geometryState.faces.map(o=>o.layerOrder))+1;geometryState.faces.push(copy);geometryState.selected.add(copy.id);}renderEditor();}if(event.ctrlKey&&event.key.toLowerCase()==='d'){event.preventDefault();duplicateSelected();}if(event.key==='Delete'||event.key==='Backspace'){if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))deleteSelected();}if(event.key==='Escape'){geometryState.drag=null;geometryState.preview=null;geometryState.polygonPoints=[];renderEditor();}if(event.key==='Enter'&&['polygon','pen'].includes(geometryState.tool)&&geometryState.polygonPoints.length>=3)commitPolygon(geometryState.polygonPoints);if(!event.ctrlKey&&!event.altKey&&!event.metaKey){if(event.key.toLowerCase()==='v')setTool('select');if(event.key.toLowerCase()==='m')setTool('move');}});
+    window.addEventListener('keydown',event=>{if(!document.getElementById('buildView').classList.contains('hidden'))return;if(event.code==='Space'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){geometryState.space=true;event.preventDefault();}if(event.ctrlKey&&event.key.toLowerCase()==='z'){event.preventDefault();undo();}if(event.ctrlKey&&event.key.toLowerCase()==='y'){event.preventDefault();redo();}if(event.ctrlKey&&event.key.toLowerCase()==='a'){event.preventDefault();geometryState.selected=new Set(geometryState.faces.map(f=>f.id));renderEditor();}if(event.ctrlKey&&event.key.toLowerCase()==='c'){geometryClipboard=[...geometryState.selected].map(getFace).filter(Boolean).map(f=>JSON.parse(JSON.stringify(f)));}if(event.ctrlKey&&event.key.toLowerCase()==='v'&&geometryClipboard.length){event.preventDefault();checkpoint();geometryState.selected.clear();for(const f of geometryClipboard){const copy=JSON.parse(JSON.stringify(f));copy.id=`face-${nextFaceId++}`;copy.faceId=copy.id;copy.sourceFaceId=copy.id;copy.faceNumber=nextNumber();copy.name=`${f.name} copy`;copy.faceName=copy.name;copy.position.x+=25;copy.position.y+=25;copy.layerOrder=Math.max(0,...geometryState.faces.map(o=>o.layerOrder))+1;geometryState.faces.push(copy);geometryState.selected.add(copy.id);}renderEditor();}if(event.ctrlKey&&event.key.toLowerCase()==='d'){event.preventDefault();duplicateSelected();}if(event.key==='Delete'||event.key==='Backspace'){if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))deleteSelected();}if(event.key==='Escape'){geometryState.drag=null;geometryState.preview=null;geometryState.polygonPoints=[];renderEditor();}if(event.key==='Enter'&&['polygon','pen'].includes(geometryState.tool)&&geometryState.polygonPoints.length>=3)commitPolygon(geometryState.polygonPoints);if(!event.ctrlKey&&!event.altKey&&!event.metaKey){if(event.key.toLowerCase()==='v')setTool('select');if(event.key.toLowerCase()==='m')setTool('move');}});
     window.addEventListener('keyup',event=>{if(event.code==='Space')geometryState.space=false;});
     function resetDrawSession(){
       if(netBoxObject)closeNetViewer();

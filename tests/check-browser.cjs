@@ -16,6 +16,28 @@ async function verify(){
     if(positions.size!==3)throw Error('Fold reversal');
     button('demoPlay').click();
     if(button('demoPlay').textContent!=='Jeda')throw Error('Resume failed');
+    document.querySelector('[data-view="build"]').click();
+    const change=(id,value,event='change')=>{
+      button(id).value=value;
+      button(id).dispatchEvent(new Event(event));
+    };
+    button('nbStart').click();
+    for(const [parent,side] of [[0,0],[0,1],[0,2],[0,3],[3,2]]){
+      const plus=document.querySelector('#nbSheet [data-parent="'+parent+'"][data-side="'+side+'"]');
+      if(!plus)throw Error('Missing hinge target');
+      plus.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    }
+    if(!button('nbScene').clientWidth||!button('nbScene').querySelector('canvas'))throw Error('Preview missing');
+    const closed=()=>button('nbStatus').classList.contains('ok');
+    change('nbProgress',100,'input');
+    if(!closed())throw Error('Manual cube open');
+    change('nbDirection','-1');
+    if(closed())throw Error('Reverse direction ignored');
+    button('nbUndo').click();
+    button('nbRoot').click();
+    if(!closed())throw Error('Re-root failed');
+    change('nbProgress',0,'input');
+    if(closed())throw Error('Flat sheet reported closed');
     document.querySelector('[data-view="draw"]').click();
     const report=[];
     const check=()=>{

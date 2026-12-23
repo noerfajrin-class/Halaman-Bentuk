@@ -56,3 +56,19 @@ addFace(semi,0,0,'semi',6,6);
 assert.deepEqual(freeEdges(semi,0),[0]);
 assert.throws(()=>addFace(semi,0,1,'4',4,4),/bebas/);
 console.log('Annular sectors, hinge constraints and semicircle passed');
+
+const custom={faces:[],links:[],root:0};
+addFace(custom,0,0,'5',4,4);
+addFace(custom,0,2,'pen',4,4,90,130,[[4,3],[2,1],[0,3]]);
+addFace(custom,1,1,'pen',4,4,90,130,[[1,2]]);
+for(const t of [0,.3,.8,1,0]){
+  const folded=fold(custom,t);
+  for(const {a,b,side} of custom.links){
+    for(const i of [0,1]){
+      const p=folded[a][(side+1-i)%folded[a].length],q=folded[b][i];
+      assert.ok(Math.hypot(...p.map((x,j)=>x-q[j]))<1e-8);
+    }
+  }
+}
+assert.throws(()=>addFace(custom,0,0,'pen',4,4,90,130,[[0,3],[4,3]]),/memotong/);
+console.log('Manual contour and oblique hinge passed');

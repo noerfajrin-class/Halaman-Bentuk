@@ -30,3 +30,14 @@
 #nbSample {width:112px;height:80px;border:1px solid #cfe0ee;border-radius:9px;background:#f4f9ff}
 #nbForm #nbHint {flex-basis:100%;margin:0}
 #nbForm input {width:110px}
+#nbDraw {padding:10px 12px;background:#eff6ff;border-top:1px solid #d1e3f6}
+#nbLock {font-size:12px;color:#23496a;margin:8px 0}
+#nbLock.error {color:#a72b1b}
+.nb-palette {display:flex;flex-wrap:wrap;gap:5px}
+.nb-palette button {cursor:pointer;border:1px solid #cbdcec;border-radius:6px;color:#23496a;background:white;font-size:12px;font-weight:600;padding:6px 9px}
+.nb-palette button[aria-pressed=true],#nbApply {background:#196ab1;color:white;border-color:#196ab1}
+#nbSheet.drawing {touch-action:none;cursor:crosshair}
+#nbSheet.drawing [role=button]{pointer-events:none}
+#nbSheet.drawing #nbOverlay {pointer-events:none}
+#nbSheet.drawing {outline:2px solid #93bdeb;outline-offset:-2px}
+#nbSheet.blank {touch-action:none;cursor:crosshair}

@@ -1,3 +1,4 @@
+import {edgeFrame,triangulatePen} from './drawn-face.js';
 const sub=(a,b)=>a.map((x,i)=>x-b[i]);
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const length=v=>Math.hypot(...v);
@@ -57,6 +58,7 @@ function overlaps(a,b){
 // An annular sector is concave. Test each convex strip independently
 // so faces in its empty middle do not count as overlaps.
 function pieces(p,type){
+  if(Array.isArray(type))return type.map(ids=>ids.map(i=>p[i]));
   if(type!=='arc')return [p];
   const n=p.length/2-1;
   return Array.from({length:n},(_,i)=>[p[i? p.length-i:0],p[i+1],p[i+2],p[p.length-i-1]]);
@@ -69,14 +71,21 @@ function contact(a,b,at,bt,test){
     return test(p,q);
   }));
 }
-export function addFace(net,parent,side,type,size,height,angle=90,sweep=130){
+export function addFace(net,parent,side,type,size,height,angle=90,sweep=130,path){
   if(net.faces.length>=80)throw Error('Maksimal 80 bidang per jaring.');
   if(![height,size].every(n=>Number.isFinite(n)&&n>=.1&&n<=1000))throw Error('Ukuran harus 0,1 sampai 1000 cm.');
   if(!Number.isFinite(angle)||Math.abs(angle)>180)throw Error('Sudut harus antara −180° dan 180°.');
   const first=!net.faces.length;
   if(!first && !freeEdges(net,parent).includes(side))throw Error('Pilih rusuk yang masih bebas.');
   const [a,b]=first?[[0,0,0],[size,0,0]]:edge(net.faces[parent],side).reverse();
-  const points=polygon(a,b,type,height,sweep);
+  let points,kind=type;
+  if(type==='pen'){
+    if(!Array.isArray(path)||path.length>64||path.some(p=>!Array.isArray(p)||p.length!==2||
+      !p.every(v=>Number.isFinite(v)&&Math.abs(v)<=10000)))throw Error('Kontur tidak valid.');
+    const frame=edgeFrame([b,a],0);
+    points=[a,b,...path.map(frame.world)];
+    kind=triangulatePen(points);
+  }else points=polygon(a,b,type,height,sweep);
   if(first&&(type==='arc'||type==='semi')){
     const phi=type==='semi'?Math.PI:-Math.PI/2-sweep*Math.PI/360;
     for(const p of points){
@@ -86,10 +95,10 @@ export function addFace(net,parent,side,type,size,height,angle=90,sweep=130){
     }
   }
   net.kinds??=[];
-  if(net.faces.some((p,i)=>contact(p,points,net.kinds[i],type,overlaps)))throw Error('Bidang bertumpuk di 2D. Pilih rusuk lain atau ubah ukuran.');
+  if(net.faces.some((p,i)=>contact(p,points,net.kinds[i],kind,overlaps)))throw Error('Bidang bertumpuk di 2D. Pilih rusuk lain atau ubah ukuran.');
   const id=net.faces.length;
   if(!first)net.links.push({a:parent,b:id,side,angle});
-  net.faces.push(points);net.kinds.push(type);
+  net.faces.push(points);net.kinds.push(kind);
   return id;
 }
 export function freeEdges(net,id){

@@ -23,6 +23,14 @@ async function verify(){
     };
     const start=button('nbStart');
     const sides=()=>document.querySelector('#nbSheet polygon').points.numberOfItems;
+    change('nbType','rectangle');
+    for(const [event,x,y] of [['pointerdown',90,80],['pointermove',180,110],['pointerup',250,176]]){
+      const p=new DOMPoint(x,y).matrixTransform(button('nbSheet').getScreenCTM());
+      button('nbSheet').dispatchEvent(new PointerEvent(event,{pointerId:2,isPrimary:true,clientX:p.x,clientY:p.y}));
+    }
+    if(sides()!==4||Math.abs(button('nbSize').value-5)>.1||Math.abs(button('nbHeight').value-3)>.1)throw Error('Base drawing');
+    button('nbUndo').click();
+    change('nbType','regular');
     for(const n of [3,4,7,8,32]){
       change('nbSides',n,'input');start.click();
       if(sides()!==n)throw Error('Polygon count');
@@ -37,15 +45,39 @@ async function verify(){
     if(sides()!==106||document.querySelectorAll('#nbSheet [data-parent]').length!==2)throw Error('Ring sector');
     change('nbType','rectangle');
     document.querySelector('#nbSheet [data-side="0"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    document.querySelector('[data-tool="preset"]').click();
+    button('nbApply').click();
     change('nbProgress',100,'input');
     if(button('nbFace').options.length!==2)throw Error('Arc hinge');
     button('nbUndo').click();button('nbUndo').click();
     change('nbType','regular');change('nbSides',4,'input');
     start.click();
+    const lock=()=>document.querySelector('#nbSheet [data-parent="0"][data-side="1"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    const point=(type,u,v)=>{
+      const line=document.querySelector('#nbOverlay line');
+      const [x,y,X,Y]=['x1','y1','x2','y2'].map(k=>Number(line.getAttribute(k)));
+      const p=new DOMPoint(x+u*(X-x)-v*(Y-y),y+u*(Y-y)+v*(X-x)).matrixTransform(button('nbSheet').getScreenCTM());
+      button('nbSheet').dispatchEvent(new PointerEvent(type,{pointerId:1,isPrimary:true,button:0,clientX:p.x,clientY:p.y,bubbles:true}));
+    };
+    for(const tool of ['rectangle','apex','pen']){
+      lock();document.querySelector('[data-tool="'+tool+'"]').click();
+      if(tool==='pen'){
+        for(const [u,v] of [[1,.8],[.5,.4],[0,.8]])point('pointerdown',u,v);
+        button('nbApply').click();
+      }else{
+        point('pointerdown',.5,.05);point('pointermove',.4,.5);point('pointerup',.35,.85);
+      }
+      if(button('nbFace').options.length!==2)throw Error(tool+' failed '+button('nbLock').textContent);
+      change('nbProgress',100,'input');
+      button('nbUndo').click();
+    }
+    lock();button('nbCancel').click();
+    if(button('nbFace').options.length!==1)throw Error('Cancel failed');
     for(const [parent,side] of [[0,0],[0,1],[0,2],[0,3],[3,2]]){
       const plus=document.querySelector('#nbSheet [data-parent="'+parent+'"][data-side="'+side+'"]');
       if(!plus)throw Error('Missing hinge target');
       plus.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+      button('nbApply').click();
     }
     if(!button('nbScene').clientWidth||!button('nbScene').querySelector('canvas'))throw Error('Preview missing');
     const closed=()=>button('nbStatus').classList.contains('ok');

@@ -1,6 +1,7 @@
+import {setupDrawing} from './edge-drawing.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {addFace,freeEdges,hierarchy,fold,inspect} from '../folding/net-hinges.js?v=arcs1';
+import {addFace,freeEdges,hierarchy,fold,inspect} from '../folding/net-hinges.js?v=draw2';
 
 const el=name=>document.getElementById('nb'+name);
 const empty=()=>({faces:[],links:[],root:0,steps:[]});
@@ -14,9 +15,9 @@ function message(text,error=false){
   el('Hint').textContent=text;
   el('Hint').classList.toggle('error',error);
 }
-function append(target,parent,side,type,size,height,angle=90,sweep=130){
-  const id=addFace(target,parent,side,type,size,height,angle,sweep);
-  target.steps.push({parent,side,type,size,height,sweep});
+function append(target,parent,side,type,size,height,angle=90,sweep=130,path){
+  const id=addFace(target,parent,side,type,size,height,angle,sweep,path);
+  target.steps.push({parent,side,type,size,height,sweep,path});
   return id;
 }
 function parameters(){
@@ -56,7 +57,7 @@ function updateForm(event){
     const scale=Math.min(96/w,64/h);
     const preview=points.map(([x,y])=>[56+(x-Math.min(...xs)-w/2)*scale,40+(y-Math.min(...ys)-h/2)*scale]);
     sample.innerHTML='<polygon fill="#337fc9" stroke="#195896" stroke-linejoin="round" points="'+preview.join(' ')+'"/>';
-    message(first?(arc?'Tebal adalah selisih radius luar dan radius dalam.':'Isi ukuran, lalu klik Buat alas.'):(
+    message(first?(arc?'Tebal adalah selisih radius luar dan radius dalam.':'Tarik di kanvas untuk menggambar atau isi ukuran lalu klik Buat alas.'):(
       arc?'Klik + pada rusuk lurus. Tebal mengikuti panjang rusuk itu.':
       kind==='semi'?'Klik + pada rusuk yang akan menjadi diameter.':'Klik + untuk menyambung bidang. Panjang sisi sambungan mengikuti rusuk yang dipilih.'));
   }catch(e){message(e.message,true);}
@@ -81,11 +82,16 @@ function reset(example){
 }
 const sheet=el('Sheet');
 const color=i=>i===net.root?'#49bfab':i===selected?'#ffb45e':'#80bff5';
-function drawSheet(){
+function drawSheet(frame){
   const all=net.faces.flat();
+  sheet.classList.toggle('blank',!all.length);
   if(!all.length){
-    sheet.innerHTML='<text x="240" y="200" fill="#56718c" text-anchor="middle">Pilih bentuk, lalu klik Buat alas</text>';
+    sheet.innerHTML='<text x="240" y="200" fill="#56718c" text-anchor="middle">'+(el('Type').value==='arc'?'Tarik untuk mengatur radius luar':'Tarik di sini untuk menggambar alas')+'</text>';
     return;
+  }
+  if(frame){
+    const d=frame.size;
+    all.push(frame.world([-d*.4,d*1.55]),frame.world([d*1.4,d*1.55]));
   }
   const limits=i=>[Math.min(...all.map(p=>p[i])),Math.max(...all.map(p=>p[i]))];
   const [l,r]=limits(0),[t,b]=limits(1),scale=Math.min(388/(r-l),308/(b-t));
@@ -97,7 +103,7 @@ function drawSheet(){
     const mid=Math.floor(pts.length/4);
     const [x,y]=net.kinds[i]==='arc'?midpoint(pts[mid+1],pts[pts.length-mid]):
       [0,1].map(k=>pts.reduce((s,p)=>s+p[k]/pts.length,0));
-    for(const j of freeEdges(net,i)){
+    if(!frame)for(const j of freeEdges(net,i)){
       const a=pts[j],b=pts[(j+1)%pts.length],m=midpoint(a,b);
       const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);
       const label=Number((d/scale).toFixed(3))+' cm';
@@ -109,18 +115,83 @@ function drawSheet(){
     }
     return `<g role="button" tabindex="0" aria-label="Pilih bidang ${i+1}" data-face="${i}"><polygon points="${pts.join(' ')}" fill="${color(i)}" stroke="#285c8a" stroke-width="${i===selected?2.5:1}"/><text text-anchor="middle" x="${x}" y="${y+5}" fill="#123557" font-size="15">${i+1}</text></g>`;
   });
-  sheet.innerHTML=panels.join('')+sides.join('')+buttons.join('');
+  sheet.innerHTML=panels.join('')+sides.join('')+buttons.join('')+'<g id="nbOverlay"></g>';
+  return {xy,world:(x,y)=>[(x-240)/scale+(l+r)/2,(y-200)/scale+(t+b)/2]};
+
 }
+// A blank sheet uses 32 SVG units per centimetre. Once the first face is
+// committed, the sheet fits its contents and all new units follow the hinge.
+let baseDrag=null;
+const cursor=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(sheet.getScreenCTM().inverse());
+function drawBase(e){
+  const {x,y}=cursor(e),dx=x-baseDrag.x,dy=y-baseDrag.y;
+  const type=el('Type').value;
+  const width=Math.round(Math.abs(dx)*100/32)/100;
+  const height=Math.round(Math.abs(dy)*100/32)/100;
+  const rect=type==='rectangle'||type==='triangle';
+  baseDrag.ready=false;
+  if(width<.1||(rect&&height<.1)){sheet.innerHTML='';return;}
+  const args=parameters();
+  if(type==='arc')args[2]=width;
+  else {args[1]=width;args[2]=rect?height:width;}
+  const sample=empty();
+  try{
+    append(sample,0,0,...args);
+    const p=sample.faces[0],xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);
+    const left=Math.min(...xs),top=Math.min(...ys);
+    const startX=dx>=0?baseDrag.x:baseDrag.x-32*(Math.max(...xs)-left);
+    const startY=dy>=0?baseDrag.y:baseDrag.y-32*(Math.max(...ys)-top);
+    const points=p.map(([u,v])=>[startX+32*(u-left),startY+32*(v-top)]);
+    sheet.innerHTML='<polygon points="'+points.join(' ')+'" fill="#49bfab77" stroke="#128273" stroke-width="2"/>';
+    el(type==='arc'?'Radius':'Size').value=width;
+    if(rect)el('Height').value=height;
+    updateForm();
+    message((type==='arc'?'Radius luar ':'Rusuk awal ')+width+' cm'+(rect?' · Tinggi '+height+' cm':'')+' · Lepas untuk membuat alas.');
+    baseDrag.ready=true;
+  }catch(error){message(error.message,true);}
+}
+sheet.addEventListener('pointerdown',e=>{
+  if(net.faces.length||!e.isPrimary||e.button!==0)return;
+  const {x,y}=cursor(e);
+  baseDrag={x,y,id:e.pointerId};
+  if(e.isTrusted)sheet.setPointerCapture(e.pointerId);
+});
+sheet.addEventListener('pointermove',e=>{if(baseDrag?.id===e.pointerId)drawBase(e);});
+sheet.addEventListener('pointerup',e=>{
+  if(baseDrag?.id!==e.pointerId)return;
+  drawBase(e);
+  const ready=baseDrag.ready;
+  baseDrag=null;
+  if(ready)insert();else drawSheet();
+});
+sheet.addEventListener('pointercancel',()=>{if(baseDrag){baseDrag=null;drawSheet();}});
+const drawing=setupDrawing({
+  sheet,el,readPreset:parameters,
+  render:frame=>frame?drawSheet(frame):refresh(),
+  submit:({parent,side},...args)=>{
+    const next=structuredClone(net);
+    const id=append(next,parent,side,...args);
+    return next.faces[id];
+  },
+  finish:({parent,side},...args)=>{
+    const next=structuredClone(net);
+    const id=append(next,parent,side,...args);
+    save();net=next;selected=id;refresh();
+  }
+});
 function choose(event){
+  if(drawing.active)return;
   const g=event.target.closest('g[role=button]');
   if(!g)return;
   if(g.dataset.face!==undefined){selected=Number(g.dataset.face);refresh();}
-  else insert(Number(g.dataset.parent),Number(g.dataset.side));
+  else {
+    stop();
+    const {parent,side}=g.dataset;
+    drawing.begin(net.faces[Number(parent)],Number(parent),Number(side));
+  }
 }
 sheet.onclick=choose;
-for(const name of ['pointerover','focusin'])sheet.addEventListener(name,e=>{
-  if(e.target.closest('[data-parent]'))updateForm(e);
-});
+
 sheet.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();choose(e);}};
 
 const mount=el('Scene'),scene=new T.Scene();
@@ -207,6 +278,7 @@ el('Play').onclick=()=>{
 el('Progress').oninput=e=>{show(Number(e.target.value));stop();};
 const hinge=()=>hierarchy(net).find(item=>item.child===selected)?.link;
 function refresh(){
+  drawing.cancel();
   stop();
   const count=net.faces.length,link=hinge();
   el('Count').textContent=count+' bidang · '+net.links.length+' engsel';
@@ -221,10 +293,11 @@ function refresh(){
   el('Download').disabled=el('Face').disabled=!count;
   el('Progress').disabled=el('Play').disabled=count<2;
   updateForm();
+  el('Form').hidden=!!count;
   drawSheet();rebuild();show(progress);
 }
 el('Form').oninput=updateForm;
-el('Type').onchange=updateForm;
+el('Type').onchange=()=>{updateForm();if(!net.faces.length)drawSheet();};
 el('Form').onsubmit=e=>{e.preventDefault();if(!net.faces.length)insert();};
 el('Face').onchange=e=>{selected=Number(e.target.value);refresh();};
 el('Root').onclick=()=>{save();net.root=selected;refresh();};
@@ -259,12 +332,12 @@ el('File').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   e.target.value='';
   try{
-    if(file.size>100000)throw Error();
+    if(file.size>500000)throw Error();
     const data=JSON.parse(await file.text()),next=empty();
     if(data.format!=='halaman-bentuk-net-v1'||!Array.isArray(data.steps)||data.steps.length>80)throw Error();
-    for(const {parent,side,type,size,height,angle,sweep} of data.steps){
+    for(const {parent,side,type,size,height,angle,sweep,path} of data.steps){
       if(!Number.isInteger(parent)||parent<0||parent>=Math.max(1,next.faces.length)||!Number.isInteger(side)||typeof type!=='string')throw Error();
-      append(next,parent,side,type,size,height,angle,sweep);
+      append(next,parent,side,type,size,height,angle,sweep,path);
     }
     if(!Number.isInteger(data.root)||!next.faces[data.root])throw Error();
     save();net=next;selected=net.root=data.root;progress=0;refresh();

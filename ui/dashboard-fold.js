@@ -4,11 +4,11 @@
   const play = document.getElementById('demoPlay');
   const output = document.getElementById('demoDegrees');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const colors = ['#c6e5ff','#2869bf','#83c6fa','#47c3ba','#4498ef','#a0dcff'];
+  const colors = ['#f5dcc1','#8d6027','#d9b893','#93b08c','#ba8a51','#e8ceb1'];
   const faces = colors.map(fill => {
     const face = document.createElementNS(svg.namespaceURI,'polygon');
     face.setAttribute('fill',fill);
-    face.setAttribute('stroke','#174f92');
+    face.setAttribute('stroke','#6b481a');
     face.setAttribute('stroke-width','1.6');
     face.setAttribute('stroke-linejoin','round');
     svg.append(face);

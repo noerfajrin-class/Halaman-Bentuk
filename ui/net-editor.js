@@ -56,7 +56,7 @@ function updateForm(event){
     const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
     const scale=Math.min(96/w,64/h);
     const preview=points.map(([x,y])=>[56+(x-Math.min(...xs)-w/2)*scale,40+(y-Math.min(...ys)-h/2)*scale]);
-    sample.innerHTML='<polygon fill="#337fc9" stroke="#195896" stroke-linejoin="round" points="'+preview.join(' ')+'"/>';
+    sample.innerHTML='<polygon fill="#9c7341" stroke="#714f25" stroke-linejoin="round" points="'+preview.join(' ')+'"/>';
     message(first?(arc?'Tebal adalah selisih radius luar dan radius dalam.':'Tarik di kanvas untuk menggambar atau isi ukuran lalu klik Buat alas.'):(
       arc?'Klik + pada rusuk lurus. Tebal mengikuti panjang rusuk itu.':
       kind==='semi'?'Klik + pada rusuk yang akan menjadi diameter.':'Klik + untuk menyambung bidang. Panjang sisi sambungan mengikuti rusuk yang dipilih.'));
@@ -81,12 +81,12 @@ function reset(example){
   refresh();
 }
 const sheet=el('Sheet');
-const color=i=>i===net.root?'#49bfab':i===selected?'#ffb45e':'#80bff5';
+const color=i=>i===net.root?'#8fb48c':i===selected?'#dd7f5c':'#d3b28d';
 function drawSheet(frame){
   const all=net.faces.flat();
   sheet.classList.toggle('blank',!all.length);
   if(!all.length){
-    sheet.innerHTML='<text x="240" y="200" fill="#56718c" text-anchor="middle">'+(el('Type').value==='arc'?'Tarik untuk mengatur radius luar':'Tarik di sini untuk menggambar alas')+'</text>';
+    sheet.innerHTML='<text x="240" y="200" fill="#7f6a52" text-anchor="middle">'+(el('Type').value==='arc'?'Tarik untuk mengatur radius luar':'Tarik di sini untuk menggambar alas')+'</text>';
     return;
   }
   if(frame){
@@ -107,13 +107,13 @@ function drawSheet(frame){
       const a=pts[j],b=pts[(j+1)%pts.length],m=midpoint(a,b);
       const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);
       const label=Number((d/scale).toFixed(3))+' cm';
-      buttons.push(`<g role="button" tabindex="0" aria-label="Tambah di bidang ${i+1}, rusuk ${j+1}, ${label}" data-parent="${i}" data-side="${j}" transform="translate(${m[0]+dy/d*19} ${m[1]-dx/d*19})"><title>Tambah bidang · ${label}</title><circle r="13" fill="#196ab1" stroke="white" stroke-width="2"/><text text-anchor="middle" y="6" font-size="19" fill="white">+</text></g>`);
+      buttons.push(`<g role="button" tabindex="0" aria-label="Tambah di bidang ${i+1}, rusuk ${j+1}, ${label}" data-parent="${i}" data-side="${j}" transform="translate(${m[0]+dy/d*19} ${m[1]-dx/d*19})"><title>Tambah bidang · ${label}</title><circle r="13" fill="#865f2d" stroke="white" stroke-width="2"/><text text-anchor="middle" y="6" font-size="19" fill="white">+</text></g>`);
     }
     for(const link of net.links.filter(link=>link.a===i)){
       const a=pts[link.side],b=pts[(link.side+1)%pts.length];
-      sides.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#254b74" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>`);
+      sides.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#5b442a" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>`);
     }
-    return `<g role="button" tabindex="0" aria-label="Pilih bidang ${i+1}" data-face="${i}"><polygon points="${pts.join(' ')}" fill="${color(i)}" stroke="#285c8a" stroke-width="${i===selected?2.5:1}"/><text text-anchor="middle" x="${x}" y="${y+5}" fill="#123557" font-size="15">${i+1}</text></g>`;
+    return `<g role="button" tabindex="0" aria-label="Pilih bidang ${i+1}" data-face="${i}"><polygon points="${pts.join(' ')}" fill="${color(i)}" stroke="#6e5334" stroke-width="${i===selected?2.5:1}"/><text text-anchor="middle" x="${x}" y="${y+5}" fill="#422f19" font-size="15">${i+1}</text></g>`;
   });
   sheet.innerHTML=panels.join('')+sides.join('')+buttons.join('')+'<g id="nbOverlay"></g>';
   return {xy,world:(x,y)=>[(x-240)/scale+(l+r)/2,(y-200)/scale+(t+b)/2]};
@@ -142,7 +142,7 @@ function drawBase(e){
     const startX=dx>=0?baseDrag.x:baseDrag.x-32*(Math.max(...xs)-left);
     const startY=dy>=0?baseDrag.y:baseDrag.y-32*(Math.max(...ys)-top);
     const points=p.map(([u,v])=>[startX+32*(u-left),startY+32*(v-top)]);
-    sheet.innerHTML='<polygon points="'+points.join(' ')+'" fill="#49bfab77" stroke="#128273" stroke-width="2"/>';
+    sheet.innerHTML='<polygon points="'+points.join(' ')+'" fill="#8fb48c77" stroke="#4f7a4e" stroke-width="2"/>';
     el(type==='arc'?'Radius':'Size').value=width;
     if(rect)el('Height').value=height;
     updateForm();
@@ -203,7 +203,7 @@ mount.append(renderer.domElement);
 const orbit=new OrbitControls(camera,renderer.domElement);
 orbit.enablePan=false;orbit.minZoom=.25;orbit.maxZoom=8;
 orbit.addEventListener('change',()=>renderer.render(scene,camera));
-scene.add(new T.HemisphereLight(0xffffff,0xd3e6ff,1.8));
+scene.add(new T.HemisphereLight(0xffffff,0xf6e0c8,1.8));
 const light=new T.DirectionalLight(0xffffff,2);light.position.set(4,7,2);scene.add(light);
 const group=new T.Group();scene.add(group);
 function rebuild(){
@@ -219,7 +219,7 @@ function rebuild(){
     const outline=new T.BufferGeometry();
     outline.setAttribute('position',g.attributes.position);
     group.add(new T.Mesh(g,new T.MeshStandardMaterial({color:color(i),side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})),
-      new T.LineLoop(outline,new T.LineBasicMaterial({color:0x17466d})));
+      new T.LineLoop(outline,new T.LineBasicMaterial({color:0x553e23})));
   });
 }
 function drawModel(){

@@ -31,9 +31,9 @@ export function setupDrawing({sheet,el,render,submit,readPreset,finish}){
         points.push(...face.slice(2).map(xy));
       }catch(e){valid=false;info(e.message,true);}
     }
-    const markers=points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="#074e89" stroke-width="2"/>`+(i<2?`<text x="${x+7}" y="${y-7}" fill="#074e89" font-size="13">${i?'B':'A'}</text>`:'')).join('');
-    el('Overlay').innerHTML=`<polygon points="${points.join(' ')}" fill="#ffbd6477" stroke="#c97816" stroke-dasharray="6 4" stroke-width="2"/>
-      <line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#07599e" stroke-width="4"/>${markers}`;
+    const markers=points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="#66451b" stroke-width="2"/>`+(i<2?`<text x="${x+7}" y="${y-7}" fill="#66451b" font-size="13">${i?'B':'A'}</text>`:'')).join('');
+    el('Overlay').innerHTML=`<polygon points="${points.join(' ')}" fill="#e08a6a77" stroke="#b5532f" stroke-dasharray="6 4" stroke-width="2"/>
+      <line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#754f1e" stroke-width="4"/>${markers}`;
     el('Apply').disabled=!valid||(['pen','apex'].includes(tool)&&!path.length);
     el('Back').disabled=!path.length;
     if(!valid)return;

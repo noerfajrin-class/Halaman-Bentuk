@@ -8,63 +8,63 @@
   <link rel="stylesheet" href="./styles/workspace-layout.css">
   <style>
     :root {
-      --ink: #263445;
-      --muted: #77889a;
-      --line: #d8e0e8;
-      --wash: #f3f6f8;
+      --ink: #3f301e;
+      --muted: #948370;
+      --line: #e8ddd0;
+      --wash: #f8f5f1;
       --paper: #fff;
-      --blue: #448fda;
-      --blue-dark: #3478bc;
-      --violet: #bf43d8;
-      --shadow: 0 12px 34px rgba(37, 58, 78, .08);
+      --brown: #946f49;
+      --brown-dark: #7a5835;
+      --accent: #b5532f;
+      --shadow: 0 12px 34px rgba(78, 58, 37, .08);
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--wash); color: var(--ink); font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     button { font: inherit; }
     .topbar { height: 66px; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:0 28px; background:var(--paper); border-bottom:1px solid var(--line); }
     .brand { display:flex; align-items:center; gap:11px; color:var(--ink); text-decoration:none; font-size:17px; font-weight:760; letter-spacing:-.04em; }
-    .brand-mark { display:inline-flex; align-items:center; gap:6px; padding:0 11px; height:34px; border-radius:10px; color:#fff; background:linear-gradient(135deg,#2479cb,#164c9a); box-shadow:0 4px 10px #2468ac33; font-size:15px; font-weight:800; letter-spacing:-.02em; white-space:nowrap; }
+    .brand-mark { display:inline-flex; align-items:center; gap:6px; padding:0 11px; height:34px; border-radius:10px; color:#fff; background:linear-gradient(135deg,#9a6d35,#6d460d); box-shadow:0 4px 10px #835e3033; font-size:15px; font-weight:800; letter-spacing:-.02em; white-space:nowrap; }
     .brand-mark img { filter:brightness(0) invert(1); }
     .top-right { display:flex; align-items:center; gap:18px; }
     .credit { color:var(--muted); font-size:12px; }
-    .avatar { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:50%; color:#718298; background:#e9eef3; font-weight:750; }
+    .avatar { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:50%; color:#907d67; background:#f3ece4; font-weight:750; }
     .layout { min-height:calc(100vh - 66px); display:grid; grid-template-columns:210px minmax(0,1fr); }
     .sidebar { padding:27px 14px; background:#fff; border-right:1px solid var(--line); }
-    .side-label { padding:0 12px; margin:0 0 12px; color:#99a6b4; font-size:10px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
-    .nav-item { width:100%; display:flex; align-items:center; gap:12px; padding:11px 12px; margin:3px 0; border:0; border-radius:8px; color:#687a8c; background:transparent; text-align:left; cursor:pointer; }
-    .nav-item:hover { background:#f4f7fa; color:var(--ink); }
-    .nav-item.active { color:#2876bd; background:#edf6ff; font-weight:700; }
+    .side-label { padding:0 12px; margin:0 0 12px; color:#afa294; font-size:10px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    .nav-item { width:100%; display:flex; align-items:center; gap:12px; padding:11px 12px; margin:3px 0; border:0; border-radius:8px; color:#867562; background:transparent; text-align:left; cursor:pointer; }
+    .nav-item:hover { background:#faf6f1; color:var(--ink); }
+    .nav-item.active { color:#926a3a; background:#fff3e5; font-weight:700; }
     .nav-icon { width:18px; text-align:center; font-size:16px; }
-    .side-note { margin:33px 10px 0; padding:14px; border:1px solid #e7edf2; border-radius:10px; background:#fafcfd; color:var(--muted); font-size:11px; }
+    .side-note { margin:33px 10px 0; padding:14px; border:1px solid #f2ebe2; border-radius:10px; background:#fdfbf9; color:var(--muted); font-size:11px; }
     .side-note strong { display:block; margin-bottom:5px; color:var(--ink); font-size:12px; }
     main { min-width:0; padding:30px clamp(20px,4vw,58px) 48px; }
     .page-heading { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:22px; }
-    .page-kicker { margin:0 0 4px; color:#8392a2; font-size:12px; }
+    .page-kicker { margin:0 0 4px; color:#9c8d7d; font-size:12px; }
     h1 { margin:0; font-size:25px; letter-spacing:-.045em; }
     .subheading { max-width:620px; margin:8px 0 0; color:var(--muted); }
-    .button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:36px; padding:0 14px; border:1px solid #d5dfe8; border-radius:6px; color:#485b6e; background:#fff; font-size:12px; font-weight:700; cursor:pointer; transition:.16s ease; }
-    .button:hover { border-color:#91bde4; background:#f6fbff; }
-    .button.primary { color:#fff; border-color:#4b93d4; background:#4b93d4; box-shadow:0 4px 9px #4b93d42b; }
-    .button.primary:hover { background:#347fc1; }
-    .button.dark { color:#fff; border-color:#506375; background:#506375; }
-    .button.dark:hover { background:#3f5264; }
+    .button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:36px; padding:0 14px; border:1px solid #e5dcd2; border-radius:6px; color:#675541; background:#fff; font-size:12px; font-weight:700; cursor:pointer; transition:.16s ease; }
+    .button:hover { border-color:#cbb399; background:#fff9f3; }
+    .button.primary { color:#fff; border-color:#946f49; background:#946f49; box-shadow:0 4px 9px #946f492b; }
+    .button.primary:hover { background:#987245; }
+    .button.dark { color:#fff; border-color:#6f5d4a; background:#6f5d4a; }
+    .button.dark:hover { background:#5e4c39; }
     .dashboard-card { min-height:410px; padding:clamp(28px,5vw,62px); display:grid; grid-template-columns:1.05fr .95fr; align-items:center; gap:45px; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:#fff; box-shadow:var(--shadow); }
     .dashboard-copy h2 { max-width:540px; margin:15px 0 12px; font-size:clamp(31px,4vw,48px); line-height:1.05; letter-spacing:-.06em; }
-    .dashboard-copy p { max-width:490px; color:#718196; font-size:15px; }
+    .dashboard-copy p { max-width:490px; color:#8e7c68; font-size:15px; }
     .dashboard-copy .button { margin-top:16px; }
-    .eyebrow { display:inline-flex; align-items:center; gap:7px; color:#8b53c5; font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
-    .eyebrow::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--violet); }
-    .preview-card { min-height:250px; position:relative; display:grid; place-items:center; border:1px solid #e0e7ee; border-radius:10px; background:radial-gradient(ellipse at 50% 55%,#e9f3fb,#f8fafc 70%); }
-    .preview-grid { position:absolute; inset:0; opacity:.5; background-image:linear-gradient(#d7e4ef 1px,transparent 1px),linear-gradient(90deg,#d7e4ef 1px,transparent 1px); background-size:22px 22px; mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent); }
-    #foldDemo { position:relative; width:100%; max-height:360px; filter:drop-shadow(0 10px 9px #23528b22); }
-    .demo-controls { position:relative; display:flex; width:100%; gap:10px; align-items:center; padding:12px 16px; color:#31567e; font-size:12px; font-weight:700; background:#ffffffdb; border-top:1px solid var(--line); }
+    .eyebrow { display:inline-flex; align-items:center; gap:7px; color:#8a5a3a; font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+    .eyebrow::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--accent); }
+    .preview-card { min-height:250px; position:relative; display:grid; place-items:center; border:1px solid #eee4d9; border-radius:10px; background:radial-gradient(ellipse at 50% 55%,#fcefe1,#fcf9f6 70%); }
+    .preview-grid { position:absolute; inset:0; opacity:.5; background-image:linear-gradient(#f0dfcd 1px,transparent 1px),linear-gradient(90deg,#f0dfcd 1px,transparent 1px); background-size:22px 22px; mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent); }
+    #foldDemo { position:relative; width:100%; max-height:360px; filter:drop-shadow(0 10px 9px #694b2622); }
+    .demo-controls { position:relative; display:flex; width:100%; gap:10px; align-items:center; padding:12px 16px; color:#654f35; font-size:12px; font-weight:700; background:#ffffffdb; border-top:1px solid var(--line); }
     #demoPlay { min-width:66px; justify-content:center; }
-    #demoAngle { flex:1; min-width:32px; width:0; accent-color:#236fce; cursor:pointer; }
+    #demoAngle { flex:1; min-width:32px; width:0; accent-color:#94662c; cursor:pointer; }
     #demoDegrees { min-width:3ch; font-variant-numeric:tabular-nums; text-align:right; }
     #homeView .preview-card { overflow:hidden; grid-template-columns:minmax(0,1fr); }
     #homeView .feature span { font-size:13px; }
     #homeView .feature b { font-size:14px; }
-    #homeView .dashboard-copy p { color:#52667b; line-height:1.6; }
+    #homeView .dashboard-copy p { color:#73604a; line-height:1.6; }
     @media(max-width:1100px){ #homeView .dashboard-card {grid-template-columns:minmax(0,1fr);gap:24px} }
     @media(max-width:480px){ #homeView .dashboard-card {padding:16px} .demo-controls {gap:6px;padding:9px} }
     .feature-row { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px; }
@@ -74,147 +74,147 @@
     .editor-head { align-items:center; }
     .editor-head .title-block { align-self:center; }
     .editor-actions { display:flex; flex-wrap:wrap; gap:8px; }
-    .editor { height:min(680px,calc(100vh - 180px)); min-height:460px; display:grid; grid-template-columns:164px minmax(0,1fr); overflow:hidden; border:1px solid #cfd9e2; border-radius:8px; background:#fff; box-shadow:var(--shadow); }
+    .editor { height:min(680px,calc(100vh - 180px)); min-height:460px; display:grid; grid-template-columns:164px minmax(0,1fr); overflow:hidden; border:1px solid #dfd6cc; border-radius:8px; background:#fff; box-shadow:var(--shadow); }
     .tools { padding:15px 11px; border-right:1px solid var(--line); background:#fff; }
-    .tools-title { padding:0 5px 10px; color:#8c99a7; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-    .tool { width:100%; display:flex; align-items:center; gap:9px; padding:9px 8px; margin:2px 0; border:0; border-radius:6px; color:#66788a; background:transparent; text-align:left; font-size:11px; cursor:pointer; }
-    .tool:hover { background:#f4f8fb; }
-    .tool.active { color:#2876bd; background:#eaf4fd; font-weight:750; }
+    .tools-title { padding:0 5px 10px; color:#a29587; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .tool { width:100%; display:flex; align-items:center; gap:9px; padding:9px 8px; margin:2px 0; border:0; border-radius:6px; color:#847360; background:transparent; text-align:left; font-size:11px; cursor:pointer; }
+    .tool:hover { background:#fbf7f1; }
+    .tool.active { color:#926a3a; background:#fef0e2; font-weight:750; }
     .tool-icon { width:18px; font-size:14px; text-align:center; }
-    .tool-divider { height:1px; margin:11px 4px; background:#e7edf2; }
-    .tool-setting { margin:11px 5px; color:#8391a0; font-size:10px; }
+    .tool-divider { height:1px; margin:11px 4px; background:#f2ebe2; }
+    .tool-setting { margin:11px 5px; color:#9b8d7d; font-size:10px; }
     .tool-setting label { display:block; margin-bottom:6px; }
-    .tool-setting input[type=color] { width:100%; height:28px; padding:2px; border:1px solid #dbe3ea; border-radius:5px; background:#fff; }
-    .tool-setting input[type=range] { width:100%; accent-color:#4b93d4; }
-    .canvas-area { min-width:0; display:flex; flex-direction:column; padding:20px; background:#f4f7f9; }
-    .canvas-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; color:#8090a0; font-size:11px; }
-    .canvas-shell { min-height:0; flex:1; display:grid; place-items:center; overflow:hidden; border:1px solid #d5dfe8; background:#fff; }
+    .tool-setting input[type=color] { width:100%; height:28px; padding:2px; border:1px solid #eae0d4; border-radius:5px; background:#fff; }
+    .tool-setting input[type=range] { width:100%; accent-color:#946f49; }
+    .canvas-area { min-width:0; display:flex; flex-direction:column; padding:20px; background:#f9f6f2; }
+    .canvas-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; color:#9a8b7a; font-size:11px; }
+    .canvas-shell { min-height:0; flex:1; display:grid; place-items:center; overflow:hidden; border:1px solid #e5dcd2; background:#fff; }
     .category-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
-    .category-tab { min-height:36px; padding:0 14px; border:1px solid #d6e0e8; border-radius:7px; color:#5b6e81; background:#fff; font-size:12px; font-weight:700; cursor:pointer; }
-    .category-tab.active { border-color:#4b93d4; color:#fff; background:#4b93d4; }
+    .category-tab { min-height:36px; padding:0 14px; border:1px solid #e9dcce; border-radius:7px; color:#7a6854; background:#fff; font-size:12px; font-weight:700; cursor:pointer; }
+    .category-tab.active { border-color:#946f49; color:#fff; background:#946f49; }
     .example-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
     .net-card { min-height:165px; display:flex; flex-direction:column; align-items:flex-start; padding:17px; border:1px solid var(--line); border-radius:9px; background:#fff; box-shadow:var(--shadow); }
     .net-card h2 { margin:0 0 6px; font-size:15px; }
     .net-card p { flex:1; margin:0 0 14px; color:var(--muted); font-size:11px; }
     .net-card .button { min-height:32px; }
-    .numbered-note { margin:0 0 18px; color:#6e8194; font-size:12px; }
+    .numbered-note { margin:0 0 18px; color:#8d7b67; font-size:12px; }
     .fold-modal .modal-card { width:min(900px,100%); }
-    .fold-stage { height:min(57vh,500px); min-height:320px; overflow:hidden; border:1px solid #dce5ec; border-radius:9px; background:radial-gradient(ellipse at center,#f4f8fc,#fff 72%); cursor:grab; }
+    .fold-stage { height:min(57vh,500px); min-height:320px; overflow:hidden; border:1px solid #ede2d5; border-radius:9px; background:radial-gradient(ellipse at center,#fcf6f0,#fff 72%); cursor:grab; }
     .fold-stage:active { cursor:grabbing; }
     #threeStage { width:100%; height:100%; }
     .fold-layout { display:grid; grid-template-columns:minmax(0,1fr) 210px; gap:14px; }
-    .fold-info { padding:13px; border:1px solid #e1e8ee; border-radius:8px; color:#64778a; font-size:12px; }
-    .fold-info h3 { margin:0 0 10px; color:#304357; font-size:13px; }
+    .fold-info { padding:13px; border:1px solid #eee5db; border-radius:8px; color:#83715d; font-size:12px; }
+    .fold-info h3 { margin:0 0 10px; color:#503d28; font-size:13px; }
     .fold-info p { margin:7px 0; }
     .fold-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:13px; }
-    .fold-controls input[type=range] { width:min(260px,36vw); accent-color:#438fd4; }
-    .fold-status { min-width:185px; color:#708196; font-size:12px; text-align:center; }
-    .fold-speed { display:inline-flex; align-items:center; gap:6px; color:#718196; font-size:11px; }
-    .fold-speed input { width:75px; accent-color:#438fd4; }
-    .net-modal-card { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1100px,calc(100vw - 32px)); min-width:0; max-height:calc(100vh - 32px); overflow:hidden; }.unfold-sheet-wrap { width:100%; min-width:0; max-height:calc(100vh - 220px); overflow:auto; border:1px solid var(--line); background:#f6f9fb; border-radius:8px; }.unfold-sheet-wrap svg { display:block; max-width:none; background:#fff; }.unfold-summary { margin:0 0 10px; color:#63778a; font-size:12px; }.net-box-layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:10px;max-height:calc(100vh - 260px)}.net-3d-preview{min-height:300px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#f8fbfe}.net-3d-preview canvas{display:block;width:100%;height:100%;touch-action:none}.net-box-layout .unfold-sheet-wrap{max-height:calc(100vh - 260px)}.net-box-layout #netBoxSheet{overflow:hidden}.net-box-layout #netBoxSheet svg{width:100%;height:auto;max-width:100%}
+    .fold-controls input[type=range] { width:min(260px,36vw); accent-color:#8c6842; }
+    .fold-status { min-width:185px; color:#8e7c67; font-size:12px; text-align:center; }
+    .fold-speed { display:inline-flex; align-items:center; gap:6px; color:#8e7c68; font-size:11px; }
+    .fold-speed input { width:75px; accent-color:#8c6842; }
+    .net-modal-card { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:min(1100px,calc(100vw - 32px)); min-width:0; max-height:calc(100vh - 32px); overflow:hidden; }.unfold-sheet-wrap { width:100%; min-width:0; max-height:calc(100vh - 220px); overflow:auto; border:1px solid var(--line); background:#fbf8f4; border-radius:8px; }.unfold-sheet-wrap svg { display:block; max-width:none; background:#fff; }.unfold-summary { margin:0 0 10px; color:#83715d; font-size:12px; }.net-box-layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:10px;max-height:calc(100vh - 260px)}.net-3d-preview{min-height:300px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#fefaf5}.net-3d-preview canvas{display:block;width:100%;height:100%;touch-action:none}.net-box-layout .unfold-sheet-wrap{max-height:calc(100vh - 260px)}.net-box-layout #netBoxSheet{overflow:hidden}.net-box-layout #netBoxSheet svg{width:100%;height:auto;max-width:100%}
     .button:disabled { cursor:not-allowed; opacity:.55; }
     .draw-actions { display:flex; flex-wrap:wrap; gap:7px; }
-    .advanced-editor { height:min(790px,calc(100vh - 145px)); min-height:550px; display:grid; grid-template-columns:176px minmax(0,1fr) 270px; overflow:hidden; border:1px solid #cfd9e2; border-radius:9px; background:#fff; box-shadow:var(--shadow); }
+    .advanced-editor { height:min(790px,calc(100vh - 145px)); min-height:550px; display:grid; grid-template-columns:176px minmax(0,1fr) 270px; overflow:hidden; border:1px solid #dfd6cc; border-radius:9px; background:#fff; box-shadow:var(--shadow); }
     .model-library,.model-properties { padding:14px; overflow:auto; background:#fff; }.model-library { border-right:1px solid var(--line); }.model-properties { border-left:1px solid var(--line); }
     .model-library h3,.model-properties h3 { margin:0 0 8px; font-size:13px; }.model-library p { margin:0 0 10px; color:var(--muted); font-size:11px; }
-    .model-library button { width:100%; margin:3px 0; padding:9px; border:1px solid #dce5ec; border-radius:6px; background:#fff; color:var(--ink); text-align:left; cursor:pointer; }.model-library button:hover { border-color:var(--blue); background:#f4f9fe; }
-    .model-library input[type=search]{width:100%;box-sizing:border-box;margin:4px 0 10px;padding:8px;border:1px solid #dce5ec;border-radius:6px;color:var(--ink)}.shape-group{margin:5px 0;border:1px solid #e2e8ee;border-radius:6px}.shape-group summary{padding:8px;font-size:11px;font-weight:650;color:var(--ink);cursor:pointer}.shape-group button{width:calc(100% - 10px);margin:2px 5px;padding:7px;font-size:11px}.shape-group[hidden]{display:none}
+    .model-library button { width:100%; margin:3px 0; padding:9px; border:1px solid #ede2d5; border-radius:6px; background:#fff; color:var(--ink); text-align:left; cursor:pointer; }.model-library button:hover { border-color:var(--brown); background:#fef7ef; }
+    .model-library input[type=search]{width:100%;box-sizing:border-box;margin:4px 0 10px;padding:8px;border:1px solid #ede2d5;border-radius:6px;color:var(--ink)}.shape-group{margin:5px 0;border:1px solid #eee6dc;border-radius:6px}.shape-group summary{padding:8px;font-size:11px;font-weight:650;color:var(--ink);cursor:pointer}.shape-group button{width:calc(100% - 10px);margin:2px 5px;padding:7px;font-size:11px}.shape-group[hidden]{display:none}
     .vector-tools { padding:12px 9px; overflow:auto; border-right:1px solid var(--line); }
-    .vector-tool { width:100%; padding:8px 9px; margin:2px 0; border:0; border-radius:6px; color:#5d7185; background:transparent; text-align:left; font-size:11px; cursor:pointer; }
-    .vector-tool:hover { background:#f2f7fb; }
-    .vector-tool.active { color:#2473b7; background:#e8f3fc; font-weight:750; }
-    .vector-tool small { float:right; color:#9aa8b5; }
-    .vector-center { min-width:0; display:flex; flex-direction:column; background:#eef2f5; }
+    .vector-tool { width:100%; padding:8px 9px; margin:2px 0; border:0; border-radius:6px; color:#7e6b56; background:transparent; text-align:left; font-size:11px; cursor:pointer; }
+    .vector-tool:hover { background:#fbf5ee; }
+    .vector-tool.active { color:#8d6738; background:#fdefe0; font-weight:750; }
+    .vector-tool small { float:right; color:#b0a496; }
+    .vector-center { min-width:0; display:flex; flex-direction:column; background:#f5f1eb; }
     .vector-toolbar { min-height:42px; display:flex; align-items:center; flex-wrap:wrap; gap:5px; padding:5px 8px; border-bottom:1px solid var(--line); background:#fff; }
     .vector-toolbar .button { min-height:29px; padding:0 9px; font-size:10px; }
     .vector-canvas-wrap { min-height:0; flex:1; padding:10px; }
-    #geometrySvg { width:100%; height:100%; display:block; border:1px solid #d5dfe8; background:#fff; touch-action:none; }
+    #geometrySvg { width:100%; height:100%; display:block; border:1px solid #e5dcd2; background:#fff; touch-action:none; }
     #geometrySvg[data-tool="select"],#geometrySvg[data-tool="move"] { cursor:default; }
     #geometrySvg[data-tool="rectangle"],#geometrySvg[data-tool="square"],#geometrySvg[data-tool="triangle"],#geometrySvg[data-tool="polygon"],#geometrySvg[data-tool="line"] { cursor:crosshair; }
     .geometry-face { cursor:move; vector-effect:non-scaling-stroke; }
-    .geometry-number { font:700 18px ui-sans-serif,system-ui,sans-serif; fill:#28445a; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
-    .geometry-name { font:500 10px ui-sans-serif,system-ui,sans-serif; fill:#50677a; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+    .geometry-number { font:700 18px ui-sans-serif,system-ui,sans-serif; fill:#503d26; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+    .geometry-name { font:500 10px ui-sans-serif,system-ui,sans-serif; fill:#73604b; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
     .workspace-switch { display:flex; gap:4px; margin-left:4px; }
-    .role-creator { display:flex; align-items:center; gap:6px; padding:0 6px; color:#60758a; font-size:10px; }
-    .role-creator select { max-width:180px; height:27px; border:1px solid #d6e0e8; border-radius:5px; color:#445b70; background:#fff; font-size:10px; }
-    .role-creator small { max-width:145px; color:#8b99a6; font-size:9px; }
-    .workspace-switch .active { color:#fff; background:#438fd4; }
-    .face-library-card { padding:7px; margin:4px 0; border:1px solid #d8e2ea; border-radius:6px; color:#526779; background:#f8fbfd; font-size:10px; cursor:grab; }
-    .face-library-card small { display:block; margin-top:3px; color:#8495a4; }
-    .face-library-card.selected { border-color:#4b96d2; background:#eaf5fd; }
-    .role-group { margin:6px 0; color:#63798b; font-size:10px; }
-    .designer-card-title { margin:22px 0 9px; color:#334b60; font-size:16px; }
-    .assembly-card { margin-top:18px; overflow:hidden; border:1px solid #cfd9e2; border-radius:10px; background:#fff; box-shadow:var(--shadow); }
-    .assembly-card-header { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; padding:15px 18px; border-bottom:1px solid #e0e7ed; }
-    .assembly-card-header h2 { margin:0; color:#2f4357; font-size:17px; }
-    .assembly-card-header p { margin:4px 0 0; color:#77899a; font-size:11px; }
+    .role-creator { display:flex; align-items:center; gap:6px; padding:0 6px; color:#826f59; font-size:10px; }
+    .role-creator select { max-width:180px; height:27px; border:1px solid #e9dcce; border-radius:5px; color:#69543d; background:#fff; font-size:10px; }
+    .role-creator small { max-width:145px; color:#a19587; font-size:9px; }
+    .workspace-switch .active { color:#fff; background:#8c6842; }
+    .face-library-card { padding:7px; margin:4px 0; border:1px solid #ebded0; border-radius:6px; color:#73614d; background:#fdfaf6; font-size:10px; cursor:grab; }
+    .face-library-card small { display:block; margin-top:3px; color:#9f907f; }
+    .face-library-card.selected { border-color:#946f49; background:#fef1e2; }
+    .role-group { margin:6px 0; color:#85725e; font-size:10px; }
+    .designer-card-title { margin:22px 0 9px; color:#58442d; font-size:16px; }
+    .assembly-card { margin-top:18px; overflow:hidden; border:1px solid #dfd6cc; border-radius:10px; background:#fff; box-shadow:var(--shadow); }
+    .assembly-card-header { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; padding:15px 18px; border-bottom:1px solid #ede4da; }
+    .assembly-card-header h2 { margin:0; color:#503d27; font-size:17px; }
+    .assembly-card-header p { margin:4px 0 0; color:#948471; font-size:11px; }
     .assembly-layout { min-height:500px; display:grid; grid-template-columns:230px minmax(0,1fr); }
-    .assembly-library { padding:12px; overflow:auto; border-right:1px solid #e1e8ee; }
-    .assembly-library h3 { margin:0 0 8px; color:#52687b; font-size:12px; }
+    .assembly-library { padding:12px; overflow:auto; border-right:1px solid #eee5db; }
+    .assembly-library h3 { margin:0 0 8px; color:#74614c; font-size:12px; }
     .assembly-list { display:flex; flex-direction:column; gap:6px; }
-    .assembly-source { padding:8px; border:1px solid #d9e3ea; border-radius:6px; background:#f8fbfd; cursor:grab; }
-    .assembly-source b { display:block; color:#42596e; font-size:11px; }
-    .assembly-source small { color:#8292a0; font-size:9px; }
+    .assembly-source { padding:8px; border:1px solid #ebdfd2; border-radius:6px; background:#fdfaf6; cursor:grab; }
+    .assembly-source b { display:block; color:#67523b; font-size:11px; }
+    .assembly-source small { color:#9b8d7e; font-size:9px; }
     .assembly-stage { min-width:0; display:flex; flex-direction:column; }
-    .assembly-tools { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:8px; border-bottom:1px solid #e0e7ed; }
+    .assembly-tools { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:8px; border-bottom:1px solid #ede4da; }
     .assembly-tools .button { min-height:30px; padding:0 10px; font-size:10px; }
     #assemblySvg { display:block; width:100%; min-height:450px; flex:1; background:#fff; touch-action:none; }
-    .assembly-status { padding:6px 10px; border-top:1px solid #e2e9ee; color:#758697; font-size:10px; }
-    .analysis-check { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #e8edf1; }
-    .analysis-check b { color:#526a7e; }
+    .assembly-status { padding:6px 10px; border-top:1px solid #efe6dd; color:#91816f; font-size:10px; }
+    .analysis-check { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #f1ebe4; }
+    .analysis-check b { color:#77634c; }
     .fold-action { width:100%; min-height:42px; margin:10px 0; font-size:13px; font-weight:750; }
-    .role-legend { display:grid; gap:5px; margin-top:10px; padding:9px; border:1px solid #e3eaf0; border-radius:7px; color:#627487; font-size:10px; }
+    .role-legend { display:grid; gap:5px; margin-top:10px; padding:9px; border:1px solid #f0e7dd; border-radius:7px; color:#806f5b; font-size:10px; }
     .role-legend span { display:flex; align-items:center; gap:7px; }
     .role-swatch { width:11px; height:11px; border-radius:3px; display:inline-block; }
-    .role-swatch.base { background:#62a9e8; }.role-swatch.lateral { background:#f3a340; }.role-swatch.top { background:#4dbb75; }.role-swatch.unassigned { background:#aab4bf; }
-    @media (max-width:760px) { .assembly-layout { grid-template-columns:1fr; } .assembly-library { max-height:180px; border-right:0; border-bottom:1px solid #e1e8ee; } #assemblySvg { min-height:360px; } }
-    .node-handle { fill:#fff; stroke:#7254bb; stroke-width:1.5; vector-effect:non-scaling-stroke; cursor:crosshair; }
-    .bezier-node { fill:#fff; stroke:#167ab7; stroke-width:2; vector-effect:non-scaling-stroke; cursor:move; }
-    .workspace-note { margin:4px 0 8px; color:#748698; font-size:10px; line-height:1.4; }
-    .selection-box { fill:none; stroke:#2984cc; stroke-width:1.5; stroke-dasharray:5 3; vector-effect:non-scaling-stroke; pointer-events:none; }
-    .transform-handle { fill:#fff; stroke:#237dbf; stroke-width:1.5; vector-effect:non-scaling-stroke; cursor:nwse-resize; }
-    .rotate-handle { fill:#4b93d4; stroke:#fff; stroke-width:2; vector-effect:non-scaling-stroke; cursor:grab; }
-    .draw-status { min-height:26px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:3px 10px; color:#78899a; background:#fff; border-top:1px solid var(--line); font-size:10px; }
+    .role-swatch.base { background:#c09b71; }.role-swatch.lateral { background:#cf6f52; }.role-swatch.top { background:#4dbb75; }.role-swatch.unassigned { background:#bbb1a6; }
+    @media (max-width:760px) { .assembly-layout { grid-template-columns:1fr; } .assembly-library { max-height:180px; border-right:0; border-bottom:1px solid #eee5db; } #assemblySvg { min-height:360px; } }
+    .node-handle { fill:#fff; stroke:#7a4f30; stroke-width:1.5; vector-effect:non-scaling-stroke; cursor:crosshair; }
+    .bezier-node { fill:#fff; stroke:#916b3e; stroke-width:2; vector-effect:non-scaling-stroke; cursor:move; }
+    .workspace-note { margin:4px 0 8px; color:#92816e; font-size:10px; line-height:1.4; }
+    .selection-box { fill:none; stroke:#a07643; stroke-width:1.5; stroke-dasharray:5 3; vector-effect:non-scaling-stroke; pointer-events:none; }
+    .transform-handle { fill:#fff; stroke:#966f40; stroke-width:1.5; vector-effect:non-scaling-stroke; cursor:nwse-resize; }
+    .rotate-handle { fill:#946f49; stroke:#fff; stroke-width:2; vector-effect:non-scaling-stroke; cursor:grab; }
+    .draw-status { min-height:26px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:3px 10px; color:#948472; background:#fff; border-top:1px solid var(--line); font-size:10px; }
     .object-panel { min-width:0; display:flex; flex-direction:column; overflow:auto; border-left:1px solid var(--line); background:#fff; }
-    .panel-section { padding:11px; border-bottom:1px solid #e8edf1; }
-    .panel-section h3 { margin:0 0 8px; color:#41566a; font-size:11px; }
+    .panel-section { padding:11px; border-bottom:1px solid #f1ebe4; }
+    .panel-section h3 { margin:0 0 8px; color:#63503a; font-size:11px; }
     #objectList { display:flex; flex-direction:column; gap:3px; max-height:200px; overflow:auto; }
-    .object-row { display:grid; grid-template-columns:23px minmax(0,1fr) 23px; align-items:center; gap:4px; padding:4px; border:1px solid transparent; border-radius:5px; color:#5b6e80; font-size:10px; }
-    .object-row.selected { border-color:#b9d8ef; background:#eef7fd; color:#286f9f; }
-    .object-row button { width:22px; height:22px; padding:0; border:0; border-radius:4px; color:#73869a; background:transparent; cursor:pointer; }
-    .object-row button:hover { background:#e9f1f6; }
+    .object-row { display:grid; grid-template-columns:23px minmax(0,1fr) 23px; align-items:center; gap:4px; padding:4px; border:1px solid transparent; border-radius:5px; color:#7a6855; font-size:10px; }
+    .object-row.selected { border-color:#e7cfb4; background:#fef4e8; color:#81633f; }
+    .object-row button { width:22px; height:22px; padding:0; border:0; border-radius:4px; color:#93806c; background:transparent; cursor:pointer; }
+    .object-row button:hover { background:#f7eee4; }
     .object-row .object-name { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; cursor:pointer; }
     .property-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-    .property-grid label { display:flex; flex-direction:column; gap:3px; color:#8291a0; font-size:9px; }
-    .property-grid input,.property-grid select { width:100%; min-width:0; height:27px; padding:3px 5px; border:1px solid #d9e2e9; border-radius:4px; color:#405367; background:#fff; font-size:11px; }
+    .property-grid label { display:flex; flex-direction:column; gap:3px; color:#9b8c7d; font-size:9px; }
+    .property-grid input,.property-grid select { width:100%; min-width:0; height:27px; padding:3px 5px; border:1px solid #eadfd2; border-radius:4px; color:#604d38; background:#fff; font-size:11px; }
     .property-grid .wide { grid-column:1/-1; }
-    .inspector-text { color:#6c7e90; font-size:10px; line-height:1.45; white-space:pre-line; }
-    .inspector-text strong { color:#376f9d; }
-    .snap-control { display:flex; align-items:center; gap:5px; margin-left:auto; color:#75889a; font-size:10px; }
-    .snap-control input { accent-color:#438fd4; }
+    .inspector-text { color:#8a7966; font-size:10px; line-height:1.45; white-space:pre-line; }
+    .inspector-text strong { color:#806545; }
+    .snap-control { display:flex; align-items:center; gap:5px; margin-left:auto; color:#94826f; font-size:10px; }
+    .snap-control input { accent-color:#8c6842; }
     .vector-tools .tool-setting { margin:10px 4px; }
     #drawingCanvas { width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; }
-    .hint { color:#8392a2; }
-    .toast { position:fixed; left:50%; bottom:24px; z-index:20; padding:10px 15px; transform:translate(-50%,12px); border-radius:7px; color:#fff; background:#35485b; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.2s; font-size:12px; }
+    .hint { color:#9c8d7d; }
+    .toast { position:fixed; left:50%; bottom:24px; z-index:20; padding:10px 15px; transform:translate(-50%,12px); border-radius:7px; color:#fff; background:#54422e; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.2s; font-size:12px; }
     .toast.show { opacity:1; transform:translate(-50%,0); }
-    .modal { position:fixed; inset:0; z-index:30; display:none; place-items:center; padding:20px; background:#17253699; backdrop-filter:blur(5px); }
+    .modal { position:fixed; inset:0; z-index:30; display:none; place-items:center; padding:20px; background:#30210f99; backdrop-filter:blur(5px); }
     .modal.open { display:grid; }
-    .modal-card { width:min(760px,100%); padding:20px; border:1px solid #dbe3eb; border-radius:12px; background:#fff; box-shadow:0 30px 90px #1b30484d; }
+    .modal-card { width:min(760px,100%); padding:20px; border:1px solid #ebe0d3; border-radius:12px; background:#fff; box-shadow:0 30px 90px #3d2b144d; }
     .modal-head { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-bottom:12px; }
     .modal-head h2 { margin:0; font-size:18px; }
-    .close-button { width:34px; height:34px; border:0; border-radius:7px; color:#64768a; background:#f1f5f8; font-size:19px; cursor:pointer; }
-    .model-stage { height:410px; display:grid; place-items:center; overflow:hidden; border:1px solid #e0e7ed; border-radius:8px; background:radial-gradient(ellipse at center,#eef6fb,#f8fafb 66%); perspective:900px; cursor:grab; touch-action:none; }
+    .close-button { width:34px; height:34px; border:0; border-radius:7px; color:#83715c; background:#f8f4ee; font-size:19px; cursor:pointer; }
+    .model-stage { height:410px; display:grid; place-items:center; overflow:hidden; border:1px solid #ede4da; border-radius:8px; background:radial-gradient(ellipse at center,#fcf3e9,#fbf9f7 66%); perspective:900px; cursor:grab; touch-action:none; }
     .model-stage:active { cursor:grabbing; }
     .model { --ry:-18deg; --rx:18deg; width:min(55vw,270px); height:min(55vw,270px); position:relative; transform-style:preserve-3d; transform:rotateX(var(--rx)) rotateY(var(--ry)); transition:transform .16s linear; }
     .model.is-net { width:100%; height:100%; position:absolute; inset:0; display:grid; place-items:center; }
-    .model-help { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; margin:12px 0 0; color:#7d8b99; font-size:11px; text-align:center; }
-    .model-side { position:absolute; inset:0; transform:translateZ(-24px); border:1px solid #4f84b6; border-radius:2px; background:#77aada; box-shadow:14px 12px 0 #507fac; }
-    .model-face { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; transform:translateZ(25px); border:1px solid #7ca8cc; background:#fff; box-shadow:0 15px 28px #53779724; }
+    .model-help { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; margin:12px 0 0; color:#948778; font-size:11px; text-align:center; }
+    .model-side { position:absolute; inset:0; transform:translateZ(-24px); border:1px solid #977a59; border-radius:2px; background:#bc9f80; box-shadow:14px 12px 0 #907658; }
+    .model-face { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; transform:translateZ(25px); border:1px solid #b59e84; background:#fff; box-shadow:0 15px 28px #846f5624; }
     #modelTexture { width:100%; height:100%; object-fit:contain; }
-    .model-empty { color:#8b9baa; font-size:13px; text-align:center; }
-    .model-help { margin:12px 0 0; color:#7d8b99; font-size:11px; text-align:center; }
+    .model-empty { color:#a59686; font-size:13px; text-align:center; }
+    .model-help { margin:12px 0 0; color:#948778; font-size:11px; text-align:center; }
     .hidden { display:none !important; }
-    footer { padding:16px 24px; border-top:1px solid var(--line); color:#8190a0; background:#fff; text-align:center; font-size:11px; }
+    footer { padding:16px 24px; border-top:1px solid var(--line); color:#9a8b7b; background:#fff; text-align:center; font-size:11px; }
     @media (max-width:850px) {
       .layout { grid-template-columns:70px minmax(0,1fr); }
       .sidebar { padding:20px 8px; }
@@ -276,7 +276,7 @@
       .vector-canvas-wrap { padding:0; }
       #geometrySvg { border:0; }
     }
-   .net-face-roles{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:8px;margin:8px 0;padding:10px;border:1px solid #d7e2ec;border-radius:10px;background:#f7fafc}.net-face-roles label{display:grid;gap:4px;color:#52677b;font-size:12px}.net-face-roles select{min-width:0;padding:7px;border:1px solid #cbd7e2;border-radius:6px;background:white;color:#233c52}.net-role-help{grid-column:1/-1;margin:0;color:#66798a;font-size:11px}@media(max-width:700px){.net-face-roles{grid-template-columns:1fr}} .net-face-roles{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:8px;margin:8px 0;padding:10px;border:1px solid #d7e2ec;border-radius:10px;background:#f7fafc}.net-face-roles label{display:grid;gap:4px;color:#52677b;font-size:12px}.net-face-roles select{min-width:0;padding:7px;border:1px solid #cbd7e2;border-radius:6px;background:white;color:#233c52}.net-role-help{grid-column:1/-1;margin:0;color:#66798a;font-size:11px}@media(max-width:700px){.net-face-roles{grid-template-columns:1fr}}</style>
+   .net-face-roles{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:8px;margin:8px 0;padding:10px;border:1px solid #eddece;border-radius:10px;background:#fcf9f5}.net-face-roles label{display:grid;gap:4px;color:#74614b;font-size:12px}.net-face-roles select{min-width:0;padding:7px;border:1px solid #ded3c8;border-radius:6px;background:white;color:#49351f}.net-role-help{grid-column:1/-1;margin:0;color:#847361;font-size:11px}@media(max-width:700px){.net-face-roles{grid-template-columns:1fr}} .net-face-roles{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:8px;margin:8px 0;padding:10px;border:1px solid #eddece;border-radius:10px;background:#fcf9f5}.net-face-roles label{display:grid;gap:4px;color:#74614b;font-size:12px}.net-face-roles select{min-width:0;padding:7px;border:1px solid #ded3c8;border-radius:6px;background:white;color:#49351f}.net-role-help{grid-column:1/-1;margin:0;color:#847361;font-size:11px}@media(max-width:700px){.net-face-roles{grid-template-columns:1fr}}</style>
   <link rel="stylesheet" href="./styles/net-editor.css?v=draw2">
 </head>
 <body>
@@ -352,13 +352,13 @@
             <button class="vector-tool" data-editor-tool="delete" title="Delete">⌫ Delete</button>
             <button class="vector-tool" data-editor-tool="eraser" title="Eraser">◩ Eraser</button>
             <div class="tool-divider"></div>
-            <div class="tool-setting"><label for="vectorFill">Fill</label><input id="vectorFill" type="color" value="#b9dcf5"></div>
-            <div class="tool-setting"><label for="vectorStroke">Outline</label><input id="vectorStroke" type="color" value="#377ba8"></div>
+            <div class="tool-setting"><label for="vectorFill">Fill</label><input id="vectorFill" type="color" value="#ead2b7"></div>
+            <div class="tool-setting"><label for="vectorStroke">Outline</label><input id="vectorStroke" type="color" value="#8b6e4d"></div>
           </aside>
           <div class="vector-center">
             <div class="vector-toolbar"><button class="button" id="undoGeometry" title="Undo">Undo</button><button class="button" id="redoGeometry" title="Redo">Redo</button><button class="button" id="zoomOut">Zoom −</button><button class="button" id="zoomIn">Zoom +</button><button class="button" id="fitGeometry">Fit</button><button class="button" id="bringFront">Bring front</button><button class="button" id="sendBack">Send back</button><label class="snap-control"><input id="snapGrid" type="checkbox" checked> Snap</label></div>
             <div class="vector-canvas-wrap"><svg id="geometrySvg" viewBox="0 0 1000 680" data-tool="select" aria-label="Kanvas geometri 3D to 2D">
-              <defs><pattern id="geometryGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M 25 0 L 0 0 0 25" fill="none" stroke="#e8eef3" stroke-width="1"/></pattern></defs>
+              <defs><pattern id="geometryGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M 25 0 L 0 0 0 25" fill="none" stroke="#f3ece3" stroke-width="1"/></pattern></defs>
               <rect width="1000" height="680" fill="#fff"/><g id="geometryWorld"><rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#geometryGrid)" pointer-events="none"/><g id="geometryFaces"></g><g id="geometryOverlay"></g></g>
             </svg></div>
             <div class="draw-status"><span id="cursorStatus">x: 0 · y: 0</span><span id="selectionStatus">No selection</span><span id="zoomStatus">100%</span><span id="geometryStatus">Geometry ready</span></div>
@@ -374,7 +374,7 @@
           <div class="model-center"><div class="vector-toolbar"><button class="button" id="modelMove">Pindah</button><button class="button" id="modelRotate">Putar</button><button class="button" id="modelFlipHorizontal" title="Balik kiri/kanan">Flip kiri/kanan</button><button class="button" id="modelScale">Skala</button><button class="button" id="modelDuplicate">Duplikat</button><button class="button" id="modelDelete">Hapus</button><button class="button" id="clearModels">Clear All</button><button class="button" id="modelFit">Pas ke layar</button></div><div id="model3dStage" class="model-work-canvas"></div><div id="model3dStatus" class="draw-status">Pilih bentuk di pustaka untuk mulai.</div></div>
           <aside class="model-properties"><h3>Object Manager</h3><div id="modelObjectList" class="layer-list"></div><h3>Properti objek</h3><div id="modelPropertyEmpty" class="inspector-text">Pilih objek 3D.</div><div id="modelPropertyForm" class="property-grid hidden"><label class="wide">Nama<input id="modelName"></label><label>Tipe<select id="modelRole"><option value="solid">Solid</option><option value="hole">Hole</option></select></label><label>X<input id="modelX" type="number" step="0.1"></label><label>Y<input id="modelY" type="number" step="0.1"></label><label>Z<input id="modelZ" type="number" step="0.1"></label><label id="modelWField">Lebar<input id="modelW" type="number" min="0.1" step="0.1"></label><label id="modelHField">Tinggi<input id="modelH" type="number" min="0.1" step="0.1"></label><label id="modelDField">Panjang<input id="modelD" type="number" min="0.1" step="0.1"></label><label id="modelRField">Radius<input id="modelR" type="number" min="0.1" step="0.1"></label><label id="modelSidesField" class="hidden">Jumlah sisi<input id="modelSides" type="number" min="3" max="32" step="1"></label><label id="modelTopRadiusField" class="hidden">Radius atas<input id="modelTopRadius" type="number" min="0.1" step="0.1"></label><label id="modelTubeField" class="hidden">Radius tabung torus<input id="modelTube" type="number" min="0.1" step="0.1"></label><label id="modelRxField" class="hidden">Radius alas X<input id="modelRx" type="number" min="0.1" step="0.1"></label><label id="modelRyField" class="hidden">Radius alas Y<input id="modelRy" type="number" min="0.1" step="0.1"></label><label id="modelHorizontalSegmentsField" class="hidden">Segmen horizontal<input id="modelHorizontalSegments" type="number" min="6" max="72" step="1"></label><label id="modelVerticalSegmentsField" class="hidden">Segmen vertikal<input id="modelVerticalSegments" type="number" min="2" max="36" step="1"></label><button class="button wide primary" id="modelSubtractHole">Subtract Hole</button><label class="wide">Metode lipat<select id="foldMethod"><option value="auto">Otomatis</option><option value="surface">Surface Lab</option><option value="mesh">Mesh-Based</option></select></label><button class="button wide" id="generateNet">Generate 2D Net</button><p class="workspace-note wide">Pilih satu Solid dan satu Hole. Pemotong harus benar-benar masuk ke Solid; sentuhan tepat di permukaan belum membentuk cekungan.</p></div><p class="workspace-note">Satuan model: cm.</p></aside>
         </section>
-        <div class="hidden" aria-hidden="true"><input id="colorPicker" type="color" value="#3386cf"><input id="sizePicker" type="range" min="1" max="24" value="4"><span id="sizeValue">4</span><button id="clearCanvas"></button><canvas id="drawingCanvas"></canvas></div>
+        <div class="hidden" aria-hidden="true"><input id="colorPicker" type="color" value="#a27947"><input id="sizePicker" type="range" min="1" max="24" value="4"><span id="sizeValue">4</span><button id="clearCanvas"></button><canvas id="drawingCanvas"></canvas></div>
       </section>
 
       <section id="buildView" class="hidden">
@@ -678,17 +678,17 @@
     let modelScene,modelCamera,modelRenderer,modelOrbit,modelTransform,modelSelected=null,modelObjects=[],modelCounter=1;
     let csgModule=null;
     function modelMeshVolume(mesh){const p=mesh.geometry.attributes.position,index=mesh.geometry.index?.array,total=index?index.length:p.count,start=mesh.geometry.drawRange?.start||0,count=Math.min(mesh.geometry.drawRange?.count??Infinity,total-start);mesh.updateMatrixWorld(true);let volume=0;const point=i=>new THREE.Vector3(p.getX(i),p.getY(i),p.getZ(i)).applyMatrix4(mesh.matrixWorld);for(let i=start;i<start+count;i+=3){const a=point(index?index[i]:i),b=point(index?index[i+1]:i+1),c=point(index?index[i+2]:i+2);volume+=a.dot(b.cross(c))/6;}return Math.abs(volume);}
-    async function subtractHole(){const cutter=modelSelected?.role==='hole'?modelSelected:modelObjects.find(o=>o.role==='hole'&&o.mesh.visible),target=modelSelected?.role==='solid'?modelSelected:modelObjects.find(o=>o.role==='solid'&&o!==cutter&&o.mesh.visible);if(!target||!cutter){showToast('Pilih satu objek Solid dan satu objek Hole di Object Manager.');return;}if(target===cutter||!target.mesh.visible||!cutter.mesh.visible){showToast('Pilih Solid dan Hole yang masih terlihat.');return;}target.mesh.updateMatrixWorld(true);cutter.mesh.updateMatrixWorld(true);const boxA=new THREE.Box3().setFromObject(target.mesh),boxB=new THREE.Box3().setFromObject(cutter.mesh),overlap=new THREE.Vector3(Math.min(boxA.max.x,boxB.max.x)-Math.max(boxA.min.x,boxB.min.x),Math.min(boxA.max.y,boxB.max.y)-Math.max(boxA.min.y,boxB.min.y),Math.min(boxA.max.z,boxB.max.z)-Math.max(boxA.min.z,boxB.min.z));if(overlap.x<=1e-5||overlap.y<=1e-5||overlap.z<=1e-5){showToast('Hole baru menyentuh permukaan. Geser sedikit masuk ke Solid agar cekungan terbentuk.');return;}try{if(!csgModule)csgModule=await import('three-bvh-csg');const {Brush,Evaluator,SUBTRACTION}=csgModule,makeBrush=o=>{const b=new Brush(o.mesh.geometry.clone(),o.mesh.material.clone());b.position.copy(o.mesh.position);b.rotation.copy(o.mesh.rotation);b.scale.copy(o.mesh.scale);b.updateMatrixWorld(true);return b;},a=makeBrush(target),b=makeBrush(cutter),evaluator=new Evaluator(),result=evaluator.evaluate(a,b,SUBTRACTION);if(!result.geometry?.attributes?.position?.count){showToast('Operasi tidak menghasilkan solid. Coba ubah posisi pemotong.');return;}result.updateMatrixWorld(true);const beforeVolume=modelMeshVolume(target.mesh),afterVolume=modelMeshVolume(result);if(afterVolume>=beforeVolume-Math.max(1e-5,beforeVolume*1e-6)){showToast('Tidak ada volume yang terpotong. Geser Hole lebih dalam ke Solid.');return;}checkpoint();const color=target.mesh.material.color?.clone()||new THREE.Color(0x6aabdf);result.material=new THREE.MeshStandardMaterial({color,roughness:.55,metalness:.03,side:THREE.DoubleSide});result.name=`Subtract ${target.name}`;result.castShadow=true;result.receiveShadow=true;target.mesh.visible=false;cutter.mesh.visible=false;modelScene.add(result);const out={id:`csg-${modelCounter++}`,name:`Hasil potong ${modelCounter-1}`,kind:'csg',role:'solid',dims:{...target.dims},sourceSolidId:target.id,sourceHoleId:cutter.id,geometryData:result.geometry.toJSON(),mesh:result};modelObjects.push(out);selectModel(out);renderModelList();showToast(`Berhasil: ${cutter.name} memotong ${target.name}. Sumber tetap tersimpan.`);}catch(error){console.error(error);showToast(`Operasi Boolean gagal: ${error.message||'geometri tidak dapat diproses'}`);}}
-    function initModelWorkspace(){if(modelRenderer)return;modelScene=new THREE.Scene();modelScene.background=new THREE.Color('#f8fbfe');modelCamera=new THREE.PerspectiveCamera(45,1,.1,1000);modelCamera.position.set(12,11,15);modelCamera.lookAt(0,1,0);modelRenderer=new THREE.WebGLRenderer({antialias:true});modelRenderer.setPixelRatio(Math.min(devicePixelRatio,2));modelRenderer.shadowMap.enabled=true;modelStage.appendChild(modelRenderer.domElement);modelOrbit=new OrbitControls(modelCamera,modelRenderer.domElement);modelOrbit.target.set(0,1,0);modelOrbit.enableDamping=true;modelScene.add(new THREE.HemisphereLight(0xffffff,0x78899a,2));const light=new THREE.DirectionalLight(0xffffff,2.2);light.position.set(8,14,10);light.castShadow=true;modelScene.add(light);const grid=new THREE.GridHelper(30,30,0x9aabba,0xdce5ec);modelScene.add(grid);modelScene.add(new THREE.AxesHelper(5));modelTransform=new TransformControls(modelCamera,modelRenderer.domElement);modelScene.add(modelTransform);modelTransform.addEventListener('dragging-changed',e=>{modelOrbit.enabled=!e.value;if(!e.value&&modelSelected){for(const k of ['x','y','z'])modelSelected.dims[k]=modelSelected.dims[k]||1;if(modelSelected.kind!=='csg'){modelSelected.dims.w*=modelSelected.mesh.scale.x;modelSelected.dims.h*=modelSelected.mesh.scale.y;modelSelected.dims.d*=modelSelected.mesh.scale.z;modelSelected.dims.r*=Math.max(modelSelected.mesh.scale.x,modelSelected.mesh.scale.z);modelSelected.mesh.scale.set(1,1,1);const old=modelSelected.mesh.geometry;modelSelected.mesh.geometry=modelGeometry(modelSelected.kind,modelSelected.dims);old.dispose();}updateModelInputs();}});modelTransform.addEventListener('objectChange',()=>{updateModelInputs();renderModelList();});watchCanvasSize({stage:modelStage,renderer:modelRenderer,camera:modelCamera});const animate=()=>{requestAnimationFrame(animate);modelOrbit.update();modelRenderer.render(modelScene,modelCamera);};animate();modelRenderer.domElement.addEventListener('pointerdown',e=>{if(modelTransform.dragging)return;const r=modelRenderer.domElement.getBoundingClientRect(),mouse=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(mouse,modelCamera);const hit=ray.intersectObjects(modelObjects.map(o=>o.mesh),false)[0];if(hit)selectModel(modelObjects.find(o=>o.mesh===hit.object));});}
+    async function subtractHole(){const cutter=modelSelected?.role==='hole'?modelSelected:modelObjects.find(o=>o.role==='hole'&&o.mesh.visible),target=modelSelected?.role==='solid'?modelSelected:modelObjects.find(o=>o.role==='solid'&&o!==cutter&&o.mesh.visible);if(!target||!cutter){showToast('Pilih satu objek Solid dan satu objek Hole di Object Manager.');return;}if(target===cutter||!target.mesh.visible||!cutter.mesh.visible){showToast('Pilih Solid dan Hole yang masih terlihat.');return;}target.mesh.updateMatrixWorld(true);cutter.mesh.updateMatrixWorld(true);const boxA=new THREE.Box3().setFromObject(target.mesh),boxB=new THREE.Box3().setFromObject(cutter.mesh),overlap=new THREE.Vector3(Math.min(boxA.max.x,boxB.max.x)-Math.max(boxA.min.x,boxB.min.x),Math.min(boxA.max.y,boxB.max.y)-Math.max(boxA.min.y,boxB.min.y),Math.min(boxA.max.z,boxB.max.z)-Math.max(boxA.min.z,boxB.min.z));if(overlap.x<=1e-5||overlap.y<=1e-5||overlap.z<=1e-5){showToast('Hole baru menyentuh permukaan. Geser sedikit masuk ke Solid agar cekungan terbentuk.');return;}try{if(!csgModule)csgModule=await import('three-bvh-csg');const {Brush,Evaluator,SUBTRACTION}=csgModule,makeBrush=o=>{const b=new Brush(o.mesh.geometry.clone(),o.mesh.material.clone());b.position.copy(o.mesh.position);b.rotation.copy(o.mesh.rotation);b.scale.copy(o.mesh.scale);b.updateMatrixWorld(true);return b;},a=makeBrush(target),b=makeBrush(cutter),evaluator=new Evaluator(),result=evaluator.evaluate(a,b,SUBTRACTION);if(!result.geometry?.attributes?.position?.count){showToast('Operasi tidak menghasilkan solid. Coba ubah posisi pemotong.');return;}result.updateMatrixWorld(true);const beforeVolume=modelMeshVolume(target.mesh),afterVolume=modelMeshVolume(result);if(afterVolume>=beforeVolume-Math.max(1e-5,beforeVolume*1e-6)){showToast('Tidak ada volume yang terpotong. Geser Hole lebih dalam ke Solid.');return;}checkpoint();const color=target.mesh.material.color?.clone()||new THREE.Color(0xbe9e79);result.material=new THREE.MeshStandardMaterial({color,roughness:.55,metalness:.03,side:THREE.DoubleSide});result.name=`Subtract ${target.name}`;result.castShadow=true;result.receiveShadow=true;target.mesh.visible=false;cutter.mesh.visible=false;modelScene.add(result);const out={id:`csg-${modelCounter++}`,name:`Hasil potong ${modelCounter-1}`,kind:'csg',role:'solid',dims:{...target.dims},sourceSolidId:target.id,sourceHoleId:cutter.id,geometryData:result.geometry.toJSON(),mesh:result};modelObjects.push(out);selectModel(out);renderModelList();showToast(`Berhasil: ${cutter.name} memotong ${target.name}. Sumber tetap tersimpan.`);}catch(error){console.error(error);showToast(`Operasi Boolean gagal: ${error.message||'geometri tidak dapat diproses'}`);}}
+    function initModelWorkspace(){if(modelRenderer)return;modelScene=new THREE.Scene();modelScene.background=new THREE.Color('#fefaf5');modelCamera=new THREE.PerspectiveCamera(45,1,.1,1000);modelCamera.position.set(12,11,15);modelCamera.lookAt(0,1,0);modelRenderer=new THREE.WebGLRenderer({antialias:true});modelRenderer.setPixelRatio(Math.min(devicePixelRatio,2));modelRenderer.shadowMap.enabled=true;modelStage.appendChild(modelRenderer.domElement);modelOrbit=new OrbitControls(modelCamera,modelRenderer.domElement);modelOrbit.target.set(0,1,0);modelOrbit.enableDamping=true;modelScene.add(new THREE.HemisphereLight(0xffffff,0x948472,2));const light=new THREE.DirectionalLight(0xffffff,2.2);light.position.set(8,14,10);light.castShadow=true;modelScene.add(light);const grid=new THREE.GridHelper(30,30,0xb5a695,0xede2d5);modelScene.add(grid);modelScene.add(new THREE.AxesHelper(5));modelTransform=new TransformControls(modelCamera,modelRenderer.domElement);modelScene.add(modelTransform);modelTransform.addEventListener('dragging-changed',e=>{modelOrbit.enabled=!e.value;if(!e.value&&modelSelected){for(const k of ['x','y','z'])modelSelected.dims[k]=modelSelected.dims[k]||1;if(modelSelected.kind!=='csg'){modelSelected.dims.w*=modelSelected.mesh.scale.x;modelSelected.dims.h*=modelSelected.mesh.scale.y;modelSelected.dims.d*=modelSelected.mesh.scale.z;modelSelected.dims.r*=Math.max(modelSelected.mesh.scale.x,modelSelected.mesh.scale.z);modelSelected.mesh.scale.set(1,1,1);const old=modelSelected.mesh.geometry;modelSelected.mesh.geometry=modelGeometry(modelSelected.kind,modelSelected.dims);old.dispose();}updateModelInputs();}});modelTransform.addEventListener('objectChange',()=>{updateModelInputs();renderModelList();});watchCanvasSize({stage:modelStage,renderer:modelRenderer,camera:modelCamera});const animate=()=>{requestAnimationFrame(animate);modelOrbit.update();modelRenderer.render(modelScene,modelCamera);};animate();modelRenderer.domElement.addEventListener('pointerdown',e=>{if(modelTransform.dragging)return;const r=modelRenderer.domElement.getBoundingClientRect(),mouse=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(mouse,modelCamera);const hit=ray.intersectObjects(modelObjects.map(o=>o.mesh),false)[0];if(hit)selectModel(modelObjects.find(o=>o.mesh===hit.object));});}
 function modelGeometry(kind,p){return createParametricGeometry(THREE,kind,p);}
-    function addModelObject(kind,sides){initModelWorkspace();const dims={w:4,h:4,d:4,r:2,n:sides||((kind==='prism')?3:(kind==='pyramid')?4:5),segments:32,verticalSegments:16,topRadius:1.2,tube:.5,wall:.35,rx:2,ry:1.5,horizontalSegments:12,domeVerticalSegments:6};const id=`obj-${modelCounter++}`,mesh=new THREE.Mesh(modelGeometry(kind,dims),new THREE.MeshStandardMaterial({color:0x6aabdf,roughness:.55,metalness:.03}));mesh.name=id;mesh.position.set((modelObjects.length%3)*2,2,Math.floor(modelObjects.length/3)*2);mesh.castShadow=true;mesh.receiveShadow=true;modelScene.add(mesh);const o={id,name:`${modelLabel(kind,dims)} ${id.slice(-1)}`,kind,role:'solid',dims,mesh};modelObjects.push(o);selectModel(o);renderModelList();}
+    function addModelObject(kind,sides){initModelWorkspace();const dims={w:4,h:4,d:4,r:2,n:sides||((kind==='prism')?3:(kind==='pyramid')?4:5),segments:32,verticalSegments:16,topRadius:1.2,tube:.5,wall:.35,rx:2,ry:1.5,horizontalSegments:12,domeVerticalSegments:6};const id=`obj-${modelCounter++}`,mesh=new THREE.Mesh(modelGeometry(kind,dims),new THREE.MeshStandardMaterial({color:0xbe9e79,roughness:.55,metalness:.03}));mesh.name=id;mesh.position.set((modelObjects.length%3)*2,2,Math.floor(modelObjects.length/3)*2);mesh.castShadow=true;mesh.receiveShadow=true;modelScene.add(mesh);const o={id,name:`${modelLabel(kind,dims)} ${id.slice(-1)}`,kind,role:'solid',dims,mesh};modelObjects.push(o);selectModel(o);renderModelList();}
 function updateModelPropertyFields(o){const show=(id,on)=>document.getElementById(id).classList.toggle('hidden',!on),kind=o.kind,box=kind==='box',polygon=['polygon-prism','polygon-pyramid'].includes(kind),elliptic=kind==='elliptic-cylinder',frustum=kind==='frustum',torus=kind==='torus',dome=kind==='elliptical-dome',csg=kind==='csg';show('modelWField',box||elliptic||kind==='wedge');show('modelHField',!csg&&!['sphere','torus','tetrahedron','octahedron','dodecahedron','icosahedron'].includes(kind));show('modelDField',box||elliptic||kind==='wedge');show('modelRField',!csg&&!box&&!elliptic&&!dome&&kind!=='wedge');show('modelSidesField',polygon||frustum);show('modelTopRadiusField',frustum);show('modelTubeField',torus);show('modelRxField',dome);show('modelRyField',dome);const striped=dome||torus||kind==='sphere'||kind==='hemisphere';show('modelHorizontalSegmentsField',striped);show('modelVerticalSegmentsField',striped);}
     function selectModel(o){modelSelected=o||null;modelTransform?.detach();if(o){modelTransform.attach(o.mesh);document.getElementById('modelPropertyEmpty').classList.add('hidden');document.getElementById('modelPropertyForm').classList.remove('hidden');updateModelPropertyFields(o);updateModelInputs();}else{document.getElementById('modelPropertyEmpty').classList.remove('hidden');document.getElementById('modelPropertyForm').classList.add('hidden');}renderModelList();}
     function updateModelInputs(){if(!modelSelected)return;const o=modelSelected;for(const [id,v] of [['modelName',o.name],['modelRole',o.role],['modelX',o.mesh.position.x.toFixed(1)],['modelY',o.mesh.position.y.toFixed(1)],['modelZ',o.mesh.position.z.toFixed(1)],['modelW',(o.dims.w*o.mesh.scale.x).toFixed(1)],['modelH',(o.dims.h*o.mesh.scale.y).toFixed(1)],['modelD',(o.dims.d*o.mesh.scale.z).toFixed(1)],['modelR',(o.dims.r*Math.max(o.mesh.scale.x,o.mesh.scale.z)).toFixed(1)],['modelSides',o.dims.n||5],['modelTopRadius',o.dims.topRadius||1.2],['modelTube',o.dims.tube||.5],['modelRx',o.dims.rx||2],['modelRy',o.dims.ry||1.5],['modelHorizontalSegments',o.kind==='elliptical-dome'?o.dims.horizontalSegments||12:o.dims.segments||32],['modelVerticalSegments',o.kind==='elliptical-dome'?o.dims.domeVerticalSegments||6:o.dims.verticalSegments||16]]){const input=document.getElementById(id);if(input)input.value=v;}}
     function renderModelList(){const list=document.getElementById('modelObjectList');if(!list)return;list.innerHTML=modelObjects.map(o=>`<button class="layer-item ${o===modelSelected?'selected':''}" data-model-id="${o.id}">${o.name} · ${o.role==='hole'?'Hole':'Solid'}${o.mesh.visible?'':' · Sumber tersembunyi'}</button>`).join('')||'<p class="inspector-text">Belum ada objek.</p>';list.querySelectorAll('[data-model-id]').forEach(b=>b.onclick=()=>selectModel(modelObjects.find(o=>o.id===b.dataset.modelId)));}
 
     function restoreModelObjects(data){if(!Array.isArray(data)||data.length>500||data.some(d=>(!PARAMETRIC_MODEL_KINDS.includes(d.kind)&&!(d.kind==='csg'&&d.geometryData))||![d.position?.[0],d.position?.[1],d.position?.[2],d.dims?.w,d.dims?.h,d.dims?.d,d.dims?.r].every(Number.isFinite)))throw new Error('Data model 3D tidak valid.');clearModelObjects();loadModelState(data);}
-    function loadModelState(data){try{for(const d of data){const geometry=d.kind==='csg'&&d.geometryData?new THREE.BufferGeometryLoader().parse(d.geometryData):modelGeometry(d.kind,d.dims),mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:d.role==='hole'?0x9ba5ae:0x6aabdf,transparent:d.role==='hole',opacity:d.role==='hole'?.42:1,side:d.kind==='csg'?THREE.DoubleSide:THREE.FrontSide}));mesh.position.fromArray(d.position);mesh.rotation.set(...d.rotation);if(Array.isArray(d.scale))mesh.scale.fromArray(d.scale);mesh.visible=d.visible!==false;mesh.castShadow=true;modelScene.add(mesh);modelObjects.push({...d,mesh});}modelCounter=modelObjects.length+1;renderModelList();}catch(error){console.error(error);}}
+    function loadModelState(data){try{for(const d of data){const geometry=d.kind==='csg'&&d.geometryData?new THREE.BufferGeometryLoader().parse(d.geometryData):modelGeometry(d.kind,d.dims),mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:d.role==='hole'?0xaba298:0xbe9e79,transparent:d.role==='hole',opacity:d.role==='hole'?.42:1,side:d.kind==='csg'?THREE.DoubleSide:THREE.FrontSide}));mesh.position.fromArray(d.position);mesh.rotation.set(...d.rotation);if(Array.isArray(d.scale))mesh.scale.fromArray(d.scale);mesh.visible=d.visible!==false;mesh.castShadow=true;modelScene.add(mesh);modelObjects.push({...d,mesh});}modelCounter=modelObjects.length+1;renderModelList();}catch(error){console.error(error);}}
     document.getElementById('mode2d').addEventListener('click',()=>{document.getElementById('mode2d').classList.add('active');document.getElementById('mode3d').classList.remove('active');document.getElementById('mode2d').setAttribute('aria-selected','true');document.getElementById('mode3d').setAttribute('aria-selected','false');document.getElementById('editor2d').classList.remove('hidden');document.getElementById('editor3d').classList.add('hidden');});
     document.getElementById('mode3d').addEventListener('click',()=>{document.getElementById('mode3d').classList.add('active');document.getElementById('mode2d').classList.remove('active');document.getElementById('mode3d').setAttribute('aria-selected','true');document.getElementById('mode2d').setAttribute('aria-selected','false');document.getElementById('editor2d').classList.add('hidden');document.getElementById('editor3d').classList.remove('hidden');initModelWorkspace();});
     document.querySelectorAll('[data-primitive]').forEach(b=>b.addEventListener('click',()=>addModelObject(b.dataset.primitive,b.dataset.sides?Number(b.dataset.sides):undefined)));document.getElementById('shapeSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase('id');for(const group of document.querySelectorAll('.shape-group')){let visible=0;for(const button of group.querySelectorAll('[data-primitive]')){const match=button.textContent.toLocaleLowerCase('id').includes(q);button.hidden=!match;if(match)visible++;}group.hidden=visible===0;if(q&&visible)group.open=true;}});
@@ -703,7 +703,7 @@ function updateModelPropertyFields(o){const show=(id,on)=>document.getElementByI
     let netBoxFaces=[],netBoxObject=null,netHiddenMeshes=[],netFoldFrame=0,netCameraState=null,netFoldingState=null;
 
     function focusFoldViewer(root){if(!root?.points?.length)return;const xs=root.points.map(p=>p[0]),zs=root.points.map(p=>p[2]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,bounds=new THREE.Box3().setFromObject(netBoxObject?.mesh),size=bounds.getSize(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,2),mount=document.getElementById('net3dPreview');const targetY=-span*.5;modelOrbit.target.set(cx,targetY,cz);modelCamera.position.set(cx+span*1.8,targetY+span*1.55,cz+span*2.1);modelCamera.lookAt(modelOrbit.target);modelCamera.aspect=mount.clientWidth/Math.max(1,mount.clientHeight);modelCamera.updateProjectionMatrix();modelOrbit.update();modelRenderer.setSize(mount.clientWidth,mount.clientHeight,false);}
-    function fitFoldedGeometry(){if(!netBoxFaces.length)return;const bounds=new THREE.Box3();for(const f of netBoxFaces)bounds.expandByObject(f.mesh);if(bounds.isEmpty())return;const center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),radius=Math.max(size.length()*.5,1),mount=document.getElementById('net3dPreview');modelCamera.aspect=mount.clientWidth/Math.max(1,mount.clientHeight);modelCamera.updateProjectionMatrix();const distance=radius/Math.tan(THREE.MathUtils.degToRad(modelCamera.fov*.5))*1.22,direction=new THREE.Vector3(1.5,1.2,1.8).normalize();modelOrbit.target.copy(center);modelCamera.position.copy(center).addScaledVector(direction,distance);modelCamera.lookAt(center);modelOrbit.update();modelRenderer.setSize(mount.clientWidth,mount.clientHeight,false);}    function paintNetRole(face){const colors={base:0x4d9de0,lateral:0xe7a36c,top:0x66b981,unassigned:0xaab6c2};if(face.mesh?.material)face.mesh.material.color.setHex(colors[face.role]||colors.unassigned);}
+    function fitFoldedGeometry(){if(!netBoxFaces.length)return;const bounds=new THREE.Box3();for(const f of netBoxFaces)bounds.expandByObject(f.mesh);if(bounds.isEmpty())return;const center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),radius=Math.max(size.length()*.5,1),mount=document.getElementById('net3dPreview');modelCamera.aspect=mount.clientWidth/Math.max(1,mount.clientHeight);modelCamera.updateProjectionMatrix();const distance=radius/Math.tan(THREE.MathUtils.degToRad(modelCamera.fov*.5))*1.22,direction=new THREE.Vector3(1.5,1.2,1.8).normalize();modelOrbit.target.copy(center);modelCamera.position.copy(center).addScaledVector(direction,distance);modelCamera.lookAt(center);modelOrbit.update();modelRenderer.setSize(mount.clientWidth,mount.clientHeight,false);}    function paintNetRole(face){const colors={base:0xb68e60,lateral:0xd0826a,top:0x66b981,unassigned:0xbeb2a6};if(face.mesh?.material)face.mesh.material.color.setHex(colors[face.role]||colors.unassigned);}
     function rebuildNetFoldHierarchy(){}
     function renderNetFaceRoles(){const host=document.getElementById('netFaceRoles');if(!host||!netBoxFaces.length)return;const faces=netBoxFaces;host.classList.remove('hidden');const options=faces.map((f,i)=>`<option value="${i}">${f.name||((f.kind==='facet'?'Facet ':'Bidang ')+(i+1))}</option>`).join(''),base=faces.findIndex(f=>f.role==='base'),cap=faces.findIndex(f=>f.role==='top');host.innerHTML=`<label>Bidang alas<select id="netRoleBase">${options}</select></label><label>Bidang selimut<select id="netRoleLateral" multiple size="3">${options}</select></label><label>Bidang tutup (opsional)<select id="netRoleTop"><option value="">Tidak ada tutup</option>${options}</select></label><p class="net-role-help">Pilih alas sebagai pangkal. Bidang lain dapat ditetapkan sebagai selimut atau tutup; gunakan Ctrl/⌘ untuk memilih beberapa selimut.</p>`;const baseSelect=host.querySelector('#netRoleBase'),latSelect=host.querySelector('#netRoleLateral'),topSelect=host.querySelector('#netRoleTop');baseSelect.value=String(Math.max(0,base));topSelect.value=cap<0?'':String(cap);for(const opt of latSelect.options)opt.selected=faces[Number(opt.value)].role==='lateral';let lastFocusedBase=Math.max(0,base);const update=()=>{const b=Number(baseSelect.value);if(topSelect.value!==''&&Number(topSelect.value)===b)topSelect.value='';const capValue=topSelect.value===''?-1:Number(topSelect.value),laterals=new Set([...latSelect.selectedOptions].map(o=>Number(o.value)));laterals.delete(b);if(capValue>=0)laterals.delete(capValue);for(const opt of latSelect.options)if(Number(opt.value)===b||Number(opt.value)===capValue)opt.selected=false;faces.forEach((f,i)=>{f.role=i===b?'base':(topSelect.value!==''&&i===Number(topSelect.value)?'top':laterals.has(i)?'lateral':'unassigned');paintNetRole(f);});rebuildNetFoldHierarchy(b);if(b!==lastFocusedBase){focusFoldViewer(faces[b]);lastFocusedBase=b;}setBoxFoldProgress(Number(document.getElementById('netFoldProgress').value));};let lastBase=Math.max(0,base);baseSelect.onchange=()=>{const next=Number(baseSelect.value);if(lastBase!==next&&lastBase!==Number(topSelect.value))latSelect.options[lastBase].selected=true;lastBase=next;update();};latSelect.onchange=update;topSelect.onchange=()=>{if(topSelect.value!=='')latSelect.options[Number(topSelect.value)].selected=false;update();};update();}
     function setBoxFoldProgress(percent){if(!netFoldingState||!netBoxFaces.length)return;netFoldingState.apply(percent/100,netBoxFaces.map(face=>face.mesh));document.getElementById('netFoldProgress').value=percent;
@@ -732,7 +732,7 @@ function updateModelPropertyFields(o){const show=(id,on)=>document.getElementByI
 function animateBoxFold(target){cancelAnimationFrame(netFoldFrame);const input=document.getElementById('netFoldProgress'),from=Number(input.value),duration=950,started=performance.now();const tick=now=>{const q=Math.min(1,(now-started)/duration),ease=q*q*(3-2*q);setBoxFoldProgress(from+(target-from)*ease);if(q<1)netFoldFrame=requestAnimationFrame(tick);};netFoldFrame=requestAnimationFrame(tick);}
     function closeNetViewer(){cancelAnimationFrame(netFoldFrame);for(const item of netHiddenMeshes){modelScene.add(item.mesh);item.mesh.visible=item.visible;}netHiddenMeshes=[];for(const f of netBoxFaces){modelScene.remove(f.mesh);f.mesh.geometry.dispose();f.mesh.material.dispose();}netBoxFaces=[];netBoxObject=null;netFoldingState=null;document.getElementById('netBoxLayout').classList.add('hidden');document.getElementById('netSheet').classList.remove('hidden');for(const id of ['netFold3d','netUnfold2d','netProgressLabel','netFacetControl','applyNetFacetSegments','netFaceRoles'])document.getElementById(id).classList.add('hidden');document.getElementById('splitNetSheets').classList.remove('hidden');document.getElementById('netModal').classList.remove('open');modelStage.appendChild(modelRenderer.domElement);if(netCameraState){modelCamera.position.copy(netCameraState.position);modelCamera.zoom=netCameraState.zoom;modelOrbit.target.copy(netCameraState.target);netCameraState=null;}else{modelCamera.position.set(12,11,15);modelOrbit.target.set(0,1,0);}modelOrbit.update();modelCamera.lookAt(modelOrbit.target);modelCamera.aspect=modelStage.clientWidth/Math.max(1,modelStage.clientHeight);modelCamera.updateProjectionMatrix();modelRenderer.setSize(modelStage.clientWidth,modelStage.clientHeight,false);if(modelSelected)modelTransform.attach(modelSelected.mesh);fitModelWorkspace();}
     function generateSelectiveMeshNet(object){const state=createVertexFoldState(THREE,object.mesh);const closed=state.topology.boundaryEdges===0&&state.topology.nonManifoldEdges===0,summary=object.name+': '+state.faces.length+' panel; '+state.vertices.length+' vertex; '+state.topology.edgeCount+' rusuk mesh; '+state.components.length+' komponen. '+(closed?'Mesh tertutup.':'Mesh memiliki '+state.topology.boundaryEdges+' rusuk terbuka dan '+state.topology.nonManifoldEdges+' rusuk non-manifold.');openFoldableNetViewer(object,state,state.getSvg(),summary);}
-    function openFoldableNetViewer(object,state,svg,summary){netFoldingState=state;document.getElementById('netFoldProgress').value=0;lastUnfoldSvg=svg;document.getElementById('netFacetControl').classList.add('hidden');document.getElementById('applyNetFacetSegments').classList.add('hidden');document.getElementById('netBoxSheet').innerHTML=svg;document.getElementById('netSheet').classList.add('hidden');document.getElementById('netBoxLayout').classList.remove('hidden');document.getElementById('splitNetSheets').classList.add('hidden');document.getElementById('netFold3d').classList.remove('hidden');document.getElementById('netUnfold2d').classList.remove('hidden');document.getElementById('netProgressLabel').classList.remove('hidden');document.getElementById('netSummary').textContent=summary;netBoxObject=object;netCameraState={position:modelCamera.position.clone(),target:modelOrbit.target.clone(),zoom:modelCamera.zoom};document.getElementById('netModal').classList.add('open');modelTransform.detach();netHiddenMeshes=modelObjects.map(o=>({mesh:o.mesh,visible:o.mesh.visible}));for(const item of netHiddenMeshes)modelScene.remove(item.mesh);netBoxFaces=state.faces.map((face,i)=>{const points=face._triangles.flatMap(triangle=>triangle.ids.map(id=>{const p=face.map.get(id);return [p[0],0,-p[1]];}));const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(points.flat(),3));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x78b5df,side:THREE.DoubleSide,roughness:.7}));mesh.castShadow=true;mesh.receiveShadow=true;modelScene.add(mesh);return {...face,name:'Bidang '+(i+1),kind:face._triangles.length>1?'planar':'facet',mesh,points,role:face.parent<0?'base':'lateral',links:face.parentLink?[{a:face.parent,b:i,edgePoints:[face.map.get(face.parentLink.u),face.map.get(face.parentLink.v)]}]:[]};});const mount=document.getElementById('net3dPreview');mount.appendChild(modelRenderer.domElement);const flat=state.faces.flatMap(face=>face.vertexIds.map(id=>face.map.get(id))),minX=Math.min(...flat.map(p=>p[0])),maxX=Math.max(...flat.map(p=>p[0])),minY=Math.min(...flat.map(p=>p[1])),maxY=Math.max(...flat.map(p=>p[1])),centerX=(minX+maxX)/2,centerY=(minY+maxY)/2,span=Math.max(maxX-minX,maxY-minY,1);modelOrbit.target.set(centerX,0,-centerY);modelCamera.position.set(centerX+span*1.3,span*1.2,-centerY+span*1.7);modelOrbit.update();modelCamera.aspect=mount.clientWidth/Math.max(1,mount.clientHeight);modelCamera.updateProjectionMatrix();modelRenderer.setSize(mount.clientWidth,mount.clientHeight,false);if(state.surface){
+    function openFoldableNetViewer(object,state,svg,summary){netFoldingState=state;document.getElementById('netFoldProgress').value=0;lastUnfoldSvg=svg;document.getElementById('netFacetControl').classList.add('hidden');document.getElementById('applyNetFacetSegments').classList.add('hidden');document.getElementById('netBoxSheet').innerHTML=svg;document.getElementById('netSheet').classList.add('hidden');document.getElementById('netBoxLayout').classList.remove('hidden');document.getElementById('splitNetSheets').classList.add('hidden');document.getElementById('netFold3d').classList.remove('hidden');document.getElementById('netUnfold2d').classList.remove('hidden');document.getElementById('netProgressLabel').classList.remove('hidden');document.getElementById('netSummary').textContent=summary;netBoxObject=object;netCameraState={position:modelCamera.position.clone(),target:modelOrbit.target.clone(),zoom:modelCamera.zoom};document.getElementById('netModal').classList.add('open');modelTransform.detach();netHiddenMeshes=modelObjects.map(o=>({mesh:o.mesh,visible:o.mesh.visible}));for(const item of netHiddenMeshes)modelScene.remove(item.mesh);netBoxFaces=state.faces.map((face,i)=>{const points=face._triangles.flatMap(triangle=>triangle.ids.map(id=>{const p=face.map.get(id);return [p[0],0,-p[1]];}));const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(points.flat(),3));geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xc4a888,side:THREE.DoubleSide,roughness:.7}));mesh.castShadow=true;mesh.receiveShadow=true;modelScene.add(mesh);return {...face,name:'Bidang '+(i+1),kind:face._triangles.length>1?'planar':'facet',mesh,points,role:face.parent<0?'base':'lateral',links:face.parentLink?[{a:face.parent,b:i,edgePoints:[face.map.get(face.parentLink.u),face.map.get(face.parentLink.v)]}]:[]};});const mount=document.getElementById('net3dPreview');mount.appendChild(modelRenderer.domElement);const flat=state.faces.flatMap(face=>face.vertexIds.map(id=>face.map.get(id))),minX=Math.min(...flat.map(p=>p[0])),maxX=Math.max(...flat.map(p=>p[0])),minY=Math.min(...flat.map(p=>p[1])),maxY=Math.max(...flat.map(p=>p[1])),centerX=(minX+maxX)/2,centerY=(minY+maxY)/2,span=Math.max(maxX-minX,maxY-minY,1);modelOrbit.target.set(centerX,0,-centerY);modelCamera.position.set(centerX+span*1.3,span*1.2,-centerY+span*1.7);modelOrbit.update();modelCamera.aspect=mount.clientWidth/Math.max(1,mount.clientHeight);modelCamera.updateProjectionMatrix();modelRenderer.setSize(mount.clientWidth,mount.clientHeight,false);if(state.surface){
         modelCamera.position.copy(modelOrbit.target).add(new THREE.Vector3(.15,1,.35));
         netBoxFaces.forEach((face,i)=>{face.role=state.faces[i].role;paintNetRole(face);});
         modelCamera.zoom=1;
@@ -761,7 +761,7 @@ function animateBoxFold(target){cancelAnimationFrame(netFoldFrame);const input=d
         }
       }
       modelSelected.dims[property]=value;const old=modelSelected.mesh.geometry;modelSelected.mesh.geometry=modelGeometry(modelSelected.kind,modelSelected.dims);old.dispose();updateModelInputs();});
-    document.getElementById('modelName').addEventListener('change',e=>{if(modelSelected){modelSelected.name=e.target.value||modelSelected.name;renderModelList();}});document.getElementById('modelRole').addEventListener('change',e=>{if(!modelSelected)return;modelSelected.role=e.target.value;modelSelected.mesh.material.color.set(e.target.value==='hole'?0x9ba5ae:0x6aabdf);modelSelected.mesh.material.transparent=e.target.value==='hole';modelSelected.mesh.material.opacity=e.target.value==='hole'?.42:1;renderModelList();});
+    document.getElementById('modelName').addEventListener('change',e=>{if(modelSelected){modelSelected.name=e.target.value||modelSelected.name;renderModelList();}});document.getElementById('modelRole').addEventListener('change',e=>{if(!modelSelected)return;modelSelected.role=e.target.value;modelSelected.mesh.material.color.set(e.target.value==='hole'?0xaba298:0xbe9e79);modelSelected.mesh.material.transparent=e.target.value==='hole';modelSelected.mesh.material.opacity=e.target.value==='hole'?.42:1;renderModelList();});
     initModelWorkspace();
     const emptyGeometryState=()=>({lastFoldValid:false,faces:[],selected:new Set(),tool:'select',workspace:'draw',draftRole:'UNASSIGNED',assemblyInstances:[],assemblyConnections:[],selectedAssembly:null,selectedAssemblies:new Set(),nextAssemblyId:1,foldTemplateKey:null,foldTemplateSignature:'',assemblyZoom:1,assemblyPanX:0,assemblyPanY:0,zoom:1,panX:0,panY:0,snap:true,grid:25,polygonPoints:[],drag:null,preview:null,space:false});
     const geometryState=emptyGeometryState();
@@ -788,7 +788,7 @@ function animateBoxFold(target){cancelAnimationFrame(netFoldFrame);const input=d
       for(const face of ordered){
         const selected=geometryState.selected.has(face.id),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.dataset.faceId=face.id;const t=geometryState.workspace==='assembly'?(face.assemblyTransform||face):face;g.setAttribute('transform',`translate(${t.x??t.position?.x??face.position.x} ${t.y??t.position?.y??face.position.y}) rotate(${t.rotation??face.rotation})`);g.style.opacity=face.opacity??1;
         const inner=document.createElementNS('http://www.w3.org/2000/svg','g');inner.setAttribute('transform',`scale(${face.width} ${face.height})`);
-        const role=String(face.role||'UNASSIGNED').toUpperCase();const shape=document.createElementNS('http://www.w3.org/2000/svg',face.type==='line'?'polyline':'polygon');shape.setAttribute('points',face.vertices.map(p=>p.join(',')).join(' '));shape.setAttribute('class','geometry-face');shape.setAttribute('fill',face.type==='line'?'none':(role==='BASE'?'#b8dcfa':role==='LATERAL'?'#f7c48c':role==='TOP'?'#bde7c4':face.fillColor));shape.setAttribute('stroke',face.strokeColor);shape.setAttribute('stroke-width',String(face.strokeWidth));shape.setAttribute('stroke-linejoin','round');shape.setAttribute('stroke-linecap','round');shape.setAttribute('vector-effect','non-scaling-stroke');inner.appendChild(shape);g.appendChild(inner);
+        const role=String(face.role||'UNASSIGNED').toUpperCase();const shape=document.createElementNS('http://www.w3.org/2000/svg',face.type==='line'?'polyline':'polygon');shape.setAttribute('points',face.vertices.map(p=>p.join(',')).join(' '));shape.setAttribute('class','geometry-face');shape.setAttribute('fill',face.type==='line'?'none':(role==='BASE'?'#ebd2b8':role==='LATERAL'?'#eeb3a0':role==='TOP'?'#bde7c4':face.fillColor));shape.setAttribute('stroke',face.strokeColor);shape.setAttribute('stroke-width',String(face.strokeWidth));shape.setAttribute('stroke-linejoin','round');shape.setAttribute('stroke-linecap','round');shape.setAttribute('vector-effect','non-scaling-stroke');inner.appendChild(shape);g.appendChild(inner);
         if(face.type!=='line'){
           const num=document.createElementNS('http://www.w3.org/2000/svg','text');num.setAttribute('x','0');num.setAttribute('y','-0.03');num.setAttribute('class','geometry-number');num.setAttribute('font-size',String(18/geometryState.zoom));num.textContent=String(face.faceNumber);g.appendChild(num);
           const label=document.createElementNS('http://www.w3.org/2000/svg','text');label.setAttribute('x','0');label.setAttribute('y',String(14/geometryState.zoom));label.setAttribute('class','geometry-name');label.setAttribute('font-size',String(10/geometryState.zoom));label.textContent=face.name;g.appendChild(label);
@@ -806,8 +806,8 @@ function animateBoxFold(target){cancelAnimationFrame(netFoldFrame);const input=d
       const selected=[...geometryState.selected].map(getFace).filter(Boolean);document.getElementById('selectionStatus').textContent=selected.length?`${selected.length} selected · ${selected.map(f=>f.name).join(', ')}`:'No selection';
       document.getElementById('geometryStatus').textContent=lastAnalysis?lastAnalysis.summary:'Geometry ready';renderAssembly();
     }
-    function faceRoleColor(face){return ({BASE:'#b8dcfa',LATERAL:'#f7c48c',TOP:'#bde7c4',UNASSIGNED:'#dce3e9'})[String(face.role||'UNASSIGNED').toUpperCase()]||'#dce3e9';}
-    function renderAssembly(){if(!assemblyFaces)return;assemblyLibrary.innerHTML=geometryState.faces.filter(f=>f.confirmed).map(f=>`<div class="assembly-source" draggable="true" data-source-face="${esc(f.id)}"><b>#${f.faceNumber} · ${esc(f.name)}</b><small>${String(f.role||'UNASSIGNED').toUpperCase()} · ${esc(f.id)} · ${f.type}</small></div>`).join('')||'<div class="inspector-text">Konfirmasi bidang di mode Rancang bidang untuk menggunakannya di sini.</div>';if(geometryState.workspace!=='assembly')return;assemblyFaces.innerHTML='';for(const instance of geometryState.assemblyInstances){const face=getFace(instance.sourceFaceId);if(!face||!face.visible)continue;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.dataset.instanceId=instance.instanceId;g.setAttribute('transform',`translate(${instance.x} ${instance.y}) rotate(${instance.rotation})`);const shape=document.createElementNS('http://www.w3.org/2000/svg','polygon');shape.setAttribute('points',face.vertices.map(p=>`${p[0]*face.width},${p[1]*face.height}`).join(' '));shape.setAttribute('fill',faceRoleColor(face));shape.setAttribute('fill-opacity','.78');shape.setAttribute('stroke',geometryState.selectedAssemblies.has(instance.instanceId)?'#126db1':face.strokeColor);shape.setAttribute('stroke-width',geometryState.selectedAssemblies.has(instance.instanceId)?'3':'1.5');shape.setAttribute('vector-effect','non-scaling-stroke');g.appendChild(shape);const label=document.createElementNS('http://www.w3.org/2000/svg','text');label.setAttribute('x','0');label.setAttribute('y','0');label.setAttribute('text-anchor','middle');label.setAttribute('dominant-baseline','middle');label.setAttribute('font-size','22');label.setAttribute('font-weight','700');label.setAttribute('fill','#354d62');label.setAttribute('pointer-events','none');label.textContent=`${face.faceNumber} · ${instance.instanceId}`;g.appendChild(label);assemblyFaces.appendChild(g);}document.getElementById('assemblySelection').textContent=`${geometryState.selectedAssemblies.size} selected · Shift+click to add or remove`;document.getElementById('assemblyStatus').textContent=`${geometryState.assemblyInstances.length} face instance${geometryState.assemblyInstances.length===1?'':'s'} · ${geometryState.assemblyConnections.length} recorded shared-edge connection${geometryState.assemblyConnections.length===1?'':'s'}`;}
+    function faceRoleColor(face){return ({BASE:'#ebd2b8',LATERAL:'#eeb3a0',TOP:'#bde7c4',UNASSIGNED:'#e9e0d6'})[String(face.role||'UNASSIGNED').toUpperCase()]||'#e9e0d6';}
+    function renderAssembly(){if(!assemblyFaces)return;assemblyLibrary.innerHTML=geometryState.faces.filter(f=>f.confirmed).map(f=>`<div class="assembly-source" draggable="true" data-source-face="${esc(f.id)}"><b>#${f.faceNumber} · ${esc(f.name)}</b><small>${String(f.role||'UNASSIGNED').toUpperCase()} · ${esc(f.id)} · ${f.type}</small></div>`).join('')||'<div class="inspector-text">Konfirmasi bidang di mode Rancang bidang untuk menggunakannya di sini.</div>';if(geometryState.workspace!=='assembly')return;assemblyFaces.innerHTML='';for(const instance of geometryState.assemblyInstances){const face=getFace(instance.sourceFaceId);if(!face||!face.visible)continue;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.dataset.instanceId=instance.instanceId;g.setAttribute('transform',`translate(${instance.x} ${instance.y}) rotate(${instance.rotation})`);const shape=document.createElementNS('http://www.w3.org/2000/svg','polygon');shape.setAttribute('points',face.vertices.map(p=>`${p[0]*face.width},${p[1]*face.height}`).join(' '));shape.setAttribute('fill',faceRoleColor(face));shape.setAttribute('fill-opacity','.78');shape.setAttribute('stroke',geometryState.selectedAssemblies.has(instance.instanceId)?'#886030':face.strokeColor);shape.setAttribute('stroke-width',geometryState.selectedAssemblies.has(instance.instanceId)?'3':'1.5');shape.setAttribute('vector-effect','non-scaling-stroke');g.appendChild(shape);const label=document.createElementNS('http://www.w3.org/2000/svg','text');label.setAttribute('x','0');label.setAttribute('y','0');label.setAttribute('text-anchor','middle');label.setAttribute('dominant-baseline','middle');label.setAttribute('font-size','22');label.setAttribute('font-weight','700');label.setAttribute('fill','#5a462f');label.setAttribute('pointer-events','none');label.textContent=`${face.faceNumber} · ${instance.instanceId}`;g.appendChild(label);assemblyFaces.appendChild(g);}document.getElementById('assemblySelection').textContent=`${geometryState.selectedAssemblies.size} selected · Shift+click to add or remove`;document.getElementById('assemblyStatus').textContent=`${geometryState.assemblyInstances.length} face instance${geometryState.assemblyInstances.length===1?'':'s'} · ${geometryState.assemblyConnections.length} recorded shared-edge connection${geometryState.assemblyConnections.length===1?'':'s'}`;}
     function renderObjectList(){
       const ordered=[...geometryState.faces].sort((a,b)=>b.layerOrder-a.layerOrder);objectList.innerHTML=ordered.map(f=>`<div class="object-row ${geometryState.selected.has(f.id)?'selected':''}" data-row-id="${esc(f.id)}" draggable="true"><button data-row-action="visible" title="Toggle visibility">${f.visible?'◉':'○'}</button><span class="object-name" data-row-action="select">${String(f.faceNumber).padStart(2,'0')} · ${esc(f.name)}${f.locked?' 🔒':''}</span><button data-row-action="lock" title="Toggle lock">${f.locked?'🔒':'⌑'}</button></div>`).join('')||'<div class="inspector-text">No objects yet. Draw a face to begin.</div>';
     }
@@ -993,7 +993,7 @@ function animateBoxFold(target){cancelAnimationFrame(netFoldFrame);const input=d
     const stage = document.getElementById('threeStage');
     const range = document.getElementById('foldRange');
     const status = document.getElementById('foldStatus');
-    const palette = [0x9ed0f2,0xb7dcf6,0x8fc4eb,0xc6e5f8,0xa8d5f1,0xd4ebfa];
+    const palette = [0xdcc4aa,0xead2b7,0xd2b89c,0xf2dcc3,0xe2c9af,0xf5e4d1];
     const shapes = {
       cube:{title:'Kubus',dimensions:[2,2,2],counts:[6,12,8],names:['Alas','Depan','Kanan','Belakang','Kiri','Atas'],faces:[
         {id:1,parent:null,width:'w',height:'h',net:[0,0]},
@@ -1051,10 +1051,10 @@ function animateBoxFold(target){cancelAnimationFrame(netFoldFrame);const input=d
       orbit = new OrbitControls(camera,renderer.domElement);
       orbit.enableDamping = true; orbit.dampingFactor=.075; orbit.minDistance=3.5; orbit.maxDistance=14;
       orbit.target.set(0,0,.35);
-      scene.add(new THREE.HemisphereLight(0xffffff,0x8092a5,2.1));
+      scene.add(new THREE.HemisphereLight(0xffffff,0x9e8d79,2.1));
       const key = new THREE.DirectionalLight(0xffffff,2.5); key.position.set(-3,5,7); key.castShadow=true;
       key.shadow.mapSize.set(1024,1024); scene.add(key);
-      const fill = new THREE.DirectionalLight(0xc5e4ff,1.1); fill.position.set(5,1,-4); scene.add(fill);
+      const fill = new THREE.DirectionalLight(0xf4dbc0,1.1); fill.position.set(5,1,-4); scene.add(fill);
       const ground = new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.13}));
       ground.rotation.x=-Math.PI/2; ground.position.y=-2.4; ground.receiveShadow=true; scene.add(ground);
       new ResizeObserver(resize).observe(stage); resize();
@@ -1064,8 +1064,8 @@ function animateBoxFold(target){cancelAnimationFrame(netFoldFrame);const input=d
     function labelTexture(number,name,color){
       const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
       g.fillStyle=`#${color.toString(16).padStart(6,'0')}`;g.fillRect(0,0,512,512);
-      g.strokeStyle='#54758f';g.lineWidth=9;g.strokeRect(5,5,502,502);
-      g.fillStyle='#20384d';g.textAlign='center';g.textBaseline='middle';g.font='700 116px system-ui';g.fillText(String(number),256,232);
+      g.strokeStyle='#826d54';g.lineWidth=9;g.strokeRect(5,5,502,502);
+      g.fillStyle='#45311b';g.textAlign='center';g.textBaseline='middle';g.font='700 116px system-ui';g.fillText(String(number),256,232);
       g.font='500 34px system-ui';g.fillText(name,256,330);
       const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
     }
@@ -1077,7 +1077,7 @@ function animateBoxFold(target){cancelAnimationFrame(netFoldFrame);const input=d
       const index=spec.id-1;
       const mat=new THREE.MeshStandardMaterial({map:labelTexture(spec.id,active.names[index],palette[index]),roughness:.82,side:THREE.DoubleSide});
       const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),mat);mesh.castShadow=true;mesh.receiveShadow=true;panel.add(mesh);
-      const outline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(width,height)),new THREE.LineBasicMaterial({color:0x486982}));outline.position.z=.008;panel.add(outline);
+      const outline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(width,height)),new THREE.LineBasicMaterial({color:0x766149}));outline.position.z=.008;panel.add(outline);
       const item={pivot,panel,spec,axis:spec.axis,angle:THREE.MathUtils.degToRad(spec.angle),index,width,height,progress:0};panels.push(item);faceNodes.push(item);
       return {group:panel,net:netCenter,width,height};
     }
@@ -1124,7 +1124,7 @@ function animateBoxFold(target){cancelAnimationFrame(netFoldFrame);const input=d
       const {points,solidCenter}=preparePoly(active),rootSpec=active.faces[0];
       const root=new THREE.Group();rootGroup=root;scene.add(root);
       const rootPanel=new THREE.Group();root.add(rootPanel);rootPanel.add(makePolyMesh(rootSpec));
-      const rootOutline=new THREE.LineSegments(new THREE.EdgesGeometry(rootSpec.geometry??new THREE.ShapeGeometry((()=>{const s=new THREE.Shape(),c=rootSpec.vertices.map(id=>rootSpec.local.get(id));s.moveTo(...c[0]);c.slice(1).forEach(p=>s.lineTo(...p));s.closePath();return s;})())),new THREE.LineBasicMaterial({color:0x486982}));rootOutline.position.z=.008;rootPanel.add(rootOutline);
+      const rootOutline=new THREE.LineSegments(new THREE.EdgesGeometry(rootSpec.geometry??new THREE.ShapeGeometry((()=>{const s=new THREE.Shape(),c=rootSpec.vertices.map(id=>rootSpec.local.get(id));s.moveTo(...c[0]);c.slice(1).forEach(p=>s.lineTo(...p));s.closePath();return s;})())),new THREE.LineBasicMaterial({color:0x766149}));rootOutline.position.z=.008;rootPanel.add(rootOutline);
       rootSpec.group=rootPanel;rootSpec.flatCenter=[0,0];rootSpec.flatAngle=0;rootSpec.parentNormal=rootSpec.normal;
       faceNodes.push({panel:rootPanel,index:0,width:0,height:0,vertexIds:rootSpec.vertices,face:rootSpec,root:true});
       const rootCenter=rootSpec.center,ru=rootSpec.u,rv=rootSpec.v,rn=rootSpec.normal;
@@ -1148,7 +1148,7 @@ function animateBoxFold(target){cancelAnimationFrame(netFoldFrame);const input=d
         const childOffset=rotate2(relativeOffset,-parentEdge),panel=new THREE.Group();panel.position.set(childOffset[0],childOffset[1],0);panel.rotation.z=face.flatAngle-parent.flatAngle-parentEdge;pivot.add(panel);
         panel.add(makePolyMesh(face));
         const edgeGeometry=new THREE.BufferGeometry();const linePoints=face.vertices.map(id=>face.local.get(id));const pts=[];for(let i=0;i<linePoints.length;i++)pts.push(new THREE.Vector3(linePoints[i][0],linePoints[i][1],.008),new THREE.Vector3(linePoints[(i+1)%linePoints.length][0],linePoints[(i+1)%linePoints.length][1],.008));edgeGeometry.setFromPoints(pts);
-        panel.add(new THREE.LineSegments(edgeGeometry,new THREE.LineBasicMaterial({color:0x486982})));
+        panel.add(new THREE.LineSegments(edgeGeometry,new THREE.LineBasicMaterial({color:0x766149})));
         face.group=panel;face.flatAxisAngle=parentEdge;face.parentNormal=parent.normal;
         const node={pivot,panel,face,index:face.id-1,axis:'x',angle:face.foldAngle,qZ:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),parentEdge),vertexIds:face.vertices,width:0,height:0};
         panels.push(node);faceNodes.push(node);built.set(face.id,face);
@@ -1178,7 +1178,7 @@ function animateBoxFold(target){cancelAnimationFrame(netFoldFrame);const input=d
       const rootPanel=new THREE.Group();root.add(rootPanel);
       const baseMat=new THREE.MeshStandardMaterial({map:labelTexture(1,active.names[0],palette[0]),roughness:.82,side:THREE.DoubleSide});
       const base=new THREE.Mesh(new THREE.PlaneGeometry(w,h),baseMat);base.castShadow=true;base.receiveShadow=true;rootPanel.add(base);
-      const outline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w,h)),new THREE.LineBasicMaterial({color:0x486982}));outline.position.z=.008;rootPanel.add(outline);
+      const outline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w,h)),new THREE.LineBasicMaterial({color:0x766149}));outline.position.z=.008;rootPanel.add(outline);
       faceNodes.push({panel:rootPanel,width:w,height:h,index:0,root:true});
       const built=new Map([[1,{group:rootPanel,net:[0,0],width:w,height:h}]]);
       const size=value=>value==='w'?w:value==='h'?h:d;

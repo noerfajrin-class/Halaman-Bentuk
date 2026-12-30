@@ -18,7 +18,7 @@ export function createProfileState(T,{mesh,kind,dims}) {
     source.forEach(p=>targets.push(p.clone().applyQuaternion(rotation).add(origin)));
     const map=new Map(flat.map((p,i)=>[start+i,p]));
     faces.push({role,map,vertexIds:[...map.keys()],_triangles:triangles.map(ids=>({ids:ids.map(i=>start+i)}))});
-    paths.push('<path fill="'+({base:'#bcdfff',top:'#bcefd7',lateral:'#ffe0bc'})[role]+'" d="'+path+'"/>');
+    paths.push('<path fill="'+({base:'#eed6bb',top:'#bcefd7',lateral:'#f5cfc2'})[role]+'" d="'+path+'"/>');
   }
   function wall(a,b,n) {
     const line=[new T.Vector2(a,0)],segments=[],lengths=[0];
@@ -72,7 +72,7 @@ export function createProfileState(T,{mesh,kind,dims}) {
   const flatWall=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-PI/2);
   const flatCap=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),PI);
   return {surface:true,method:'Profil · panjang busur numerik',faces,vertices:targets,area,
-    getSvg(){return `<svg xmlns="http://www.w3.org/2000/svg" width="${width+2*gap}cm" height="${height+2*gap}cm" viewBox="${-gap} ${-gap} ${width+2*gap} ${height+2*gap}"><g transform="translate(0 ${height}) scale(1 -1)" fill-rule="evenodd" stroke="#245478" stroke-width="${gap/24}">${paths.join('')}</g></svg>`;},
+    getSvg(){return `<svg xmlns="http://www.w3.org/2000/svg" width="${width+2*gap}cm" height="${height+2*gap}cm" viewBox="${-gap} ${-gap} ${width+2*gap} ${height+2*gap}"><g transform="translate(0 ${height}) scale(1 -1)" fill-rule="evenodd" stroke="#614b31" stroke-width="${gap/24}">${paths.join('')}</g></svg>`;},
     apply(t,meshes=[]){
       const points=[];
       faces.forEach((f,i)=>{

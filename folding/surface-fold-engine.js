@@ -104,7 +104,7 @@ export function createSurfaceFoldState(T, object) {
     const high = length+Math.max(2*top,slope?arc(top,-1).y:0);
     const pad = Math.max(w,high-low)*.04;
     const W=w+2*pad,H=high-low+2*pad;
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}cm" height="${H}cm" viewBox="${-W/2} ${-high-pad} ${W} ${H}"><g transform="scale(1 -1)" stroke="#245478" stroke-width="${pad/16}"><path fill="#ffe0bc" d="${path}"/><circle fill="#bcdfff" cy="${-bottom}" r="${bottom}"/>${top?'<circle fill="#bcefd7" cy="'+(length+top)+'" r="'+top+'"/>':''}</g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}cm" height="${H}cm" viewBox="${-W/2} ${-high-pad} ${W} ${H}"><g transform="scale(1 -1)" stroke="#614b31" stroke-width="${pad/16}"><path fill="#f5cfc2" d="${path}"/><circle fill="#eed6bb" cy="${-bottom}" r="${bottom}"/>${top?'<circle fill="#bcefd7" cy="'+(length+top)+'" r="'+top+'"/>':''}</g></svg>`;
   }
   return {surface:true,faces,vertices:targets,getSvg,
     apply(t,meshes=[]) {

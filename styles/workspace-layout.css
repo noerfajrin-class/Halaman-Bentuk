@@ -6,7 +6,7 @@
   grid-template-columns: 230px minmax(0, 1fr) 230px;
   grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
-  border: 1px solid #cfd9e2;
+  border: 1px solid #dfd6cc;
   border-radius: 9px;
   background: #fff;
   box-shadow: var(--shadow);
@@ -17,7 +17,7 @@
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  background: #eef2f5;
+  background: #f5f1eb;
 }
 .model-center > .vector-toolbar,
 .model-center > #model3dStatus {
@@ -32,7 +32,7 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: #f8fbfe;
+  background: #fefaf5;
 }
 .model-work-canvas canvas {
   display: block;

@@ -291,11 +291,11 @@ function makeSvg(faces, surface, scale = 38, padding = 24) {
   const x = value => padding + (value - minX) * scale, y = value => padding + (maxY - value) * scale;
   const paths = faces.map((face, i) => {
     const d = face.loops.map(loop => loop.map((id, j) => { const p = face.map.get(id); return `${j ? 'L' : 'M'} ${x(p[0])} ${y(p[1])}`; }).join(' ') + ' Z').join(' ');
-    if (surface) return `<path d="${d}" fill="#c9e4f6" fill-rule="evenodd" stroke="#405c73" stroke-width=".55"/>`;
+    if (surface) return `<path d="${d}" fill="#f0dcc5" fill-rule="evenodd" stroke="#69543d" stroke-width=".55"/>`;
     const cx = face.vertexIds.reduce((sum, id) => sum + face.map.get(id)[0] / face.vertexIds.length, 0), cy = face.vertexIds.reduce((sum, id) => sum + face.map.get(id)[1] / face.vertexIds.length, 0);
-    return `<path d="${d}" fill="#c9e4f6" fill-opacity=".9" fill-rule="evenodd" stroke="#405c73" stroke-width="1.8"/><text x="${x(cx)}" y="${y(cy)}" text-anchor="middle" font-size="9" font-weight="700" fill="#294760">Bidang ${i + 1}</text>`;
+    return `<path d="${d}" fill="#f0dcc5" fill-opacity=".9" fill-rule="evenodd" stroke="#69543d" stroke-width="1.8"/><text x="${x(cx)}" y="${y(cy)}" text-anchor="middle" font-size="9" font-weight="700" fill="#544029">Bidang ${i + 1}</text>`;
   }).join('');
-  const creases = faces.filter(face => face.parent >= 0).map(face => { const a = face.map.get(face.parentLink.u), b = face.map.get(face.parentLink.v); return `<line x1="${x(a[0])}" y1="${y(a[1])}" x2="${x(b[0])}" y2="${y(b[1])}" stroke="#df8438" stroke-width="2" stroke-dasharray="6 4"/>`; }).join('');
+  const creases = faces.filter(face => face.parent >= 0).map(face => { const a = face.map.get(face.parentLink.u), b = face.map.get(face.parentLink.v); return `<line x1="${x(a[0])}" y1="${y(a[1])}" x2="${x(b[0])}" y2="${y(b[1])}" stroke="#c4552d" stroke-width="2" stroke-dasharray="6 4"/>`; }).join('');
   if (surface) return `<svg xmlns="http://www.w3.org/2000/svg" width="${width/scale}cm" height="${height/scale}cm" viewBox="0 0 ${width} ${height}">${paths}${creases}</svg>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="white"/>${paths}${creases}</svg>`;
 }

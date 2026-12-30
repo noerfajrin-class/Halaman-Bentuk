@@ -1,7 +1,7 @@
 import {setupDrawing} from './edge-drawing.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {addFace,freeEdges,hierarchy,fold,inspect} from '../folding/net-hinges.js?v=draw2';
+import {addFace,freeEdges,hierarchy,fold,inspect} from '../folding/net-hinges.js?v=cokelat1';
 
 const el=name=>document.getElementById('nb'+name);
 const empty=()=>({faces:[],links:[],root:0,steps:[]});

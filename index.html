@@ -67,6 +67,9 @@
     #homeView .dashboard-copy p { color:#73604a; line-height:1.6; }
     @media(max-width:1100px){ #homeView .dashboard-card {grid-template-columns:minmax(0,1fr);gap:24px} }
     @media(max-width:480px){ #homeView .dashboard-card {padding:16px} .demo-controls {gap:6px;padding:9px} }
+    .materi-empty { padding:56px 24px; border:1px solid var(--line); border-radius:12px; background:var(--paper); text-align:center; }
+    .materi-empty strong { font-size:16px; }
+    .materi-empty p { margin:6px 0 0; color:var(--muted); }
     .feature-row { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px; }
     .feature { padding:17px; border:1px solid var(--line); border-radius:9px; background:#fff; }
     .feature b { display:block; margin:0 0 5px; font-size:12px; }
@@ -232,7 +235,7 @@
       .brand-mark { padding:0 8px; gap:4px; font-size:14px; height:32px; }
       .layout { min-height:calc(100vh - 58px); grid-template-columns:1fr; grid-template-rows:auto 1fr; }
       .sidebar { display:flex; gap:5px; padding:7px 10px; border-right:0; border-bottom:1px solid var(--line); }
-      .nav-item { width:auto; flex:1; justify-content:center; padding:8px 12px; font-size:11px; }
+      .nav-item { width:auto; min-width:0; flex:1 1 0; flex-direction:column; justify-content:flex-start; gap:2px; padding:7px 2px; font-size:11px; line-height:1.25; text-align:center; }
       .nav-icon { font-size:14px; }
       main { padding:20px 13px 30px; }
       .page-heading { align-items:flex-start; flex-direction:column; }
@@ -277,7 +280,7 @@
       #geometrySvg { border:0; }
     }
    .net-face-roles{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:8px;margin:8px 0;padding:10px;border:1px solid #eddece;border-radius:10px;background:#fcf9f5}.net-face-roles label{display:grid;gap:4px;color:#74614b;font-size:12px}.net-face-roles select{min-width:0;padding:7px;border:1px solid #ded3c8;border-radius:6px;background:white;color:#49351f}.net-role-help{grid-column:1/-1;margin:0;color:#847361;font-size:11px}@media(max-width:700px){.net-face-roles{grid-template-columns:1fr}} .net-face-roles{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:8px;margin:8px 0;padding:10px;border:1px solid #eddece;border-radius:10px;background:#fcf9f5}.net-face-roles label{display:grid;gap:4px;color:#74614b;font-size:12px}.net-face-roles select{min-width:0;padding:7px;border:1px solid #ded3c8;border-radius:6px;background:white;color:#49351f}.net-role-help{grid-column:1/-1;margin:0;color:#847361;font-size:11px}@media(max-width:700px){.net-face-roles{grid-template-columns:1fr}}</style>
-  <link rel="stylesheet" href="./styles/net-editor.css?v=draw2">
+  <link rel="stylesheet" href="./styles/net-editor.css?v=cokelat1">
 </head>
 <body>
   <header class="topbar">
@@ -291,6 +294,7 @@
       <button class="nav-item" data-view="draw"><span class="nav-icon">✎</span>3D to 2D</button>
       <button class="nav-item" data-view="build"><span class="nav-icon">◫</span>2D to 3D</button>
       <button class="nav-item" data-view="nets"><span class="nav-icon">⬡</span>Modul</button>
+      <button class="nav-item" data-view="materi" title="Materi Natasya"><span class="nav-icon">▤</span>Materi Natasya</button>
       <div class="side-note"><strong>Mulai dari bentuk 3D</strong>Tambahkan primitive, ubah ukurannya, lalu susun model.</div>
     </aside>
 
@@ -467,6 +471,14 @@
           <article class="net-card" data-example="pyramids"><h2>Limas segiempat</h2><p>1 alas persegi dan 4 sisi segitiga.</p><button class="button primary" data-model="squarePyramid">Buka simulator</button></article>
         </div>
       </section>
+
+      <!-- Materi kuliah Natasya: ganti isi .materi-empty dengan materi. -->
+      <section id="materiView" class="hidden">
+        <div class="page-heading">
+          <div><p class="page-kicker">Workspace / Materi Natasya</p><h1>Materi Natasya</h1></div>
+        </div>
+        <div class="materi-empty"><strong>Materi kuliah segera hadir</strong><p>Isi halaman ini sedang disiapkan.</p></div>
+      </section>
     </main>
   </div>
   <div class="modal fold-modal" id="foldModal" role="dialog" aria-modal="true" aria-labelledby="foldTitle">
@@ -539,6 +551,7 @@
       if (enteringDraw) drawView.dispatchEvent(new Event('draw-enter'));
       document.getElementById('buildView').classList.toggle('hidden',view!=='build');
       netsView.classList.toggle('hidden', view !== 'nets');
+      document.getElementById('materiView').classList.toggle('hidden', view !== 'materi');
       document.querySelectorAll('.sidebar .nav-item').forEach(button => button.classList.toggle('active', button.dataset.view === view));
       if (drawingView) requestAnimationFrame(resizeCanvas);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -658,7 +671,7 @@
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/","three-bvh-csg":"https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.16/build/index.module.js","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.6.8/build/index.module.js"}}
   </script>
-  <script type="module" src="./ui/net-editor.js?v=draw2"></script>
+  <script type="module" src="./ui/net-editor.js?v=cokelat1"></script>
   <script type="module">
     import { fitCameraToObjects, watchCanvasSize } from './ui/layout.js';
     import * as THREE from 'three';
@@ -666,7 +679,7 @@
     import { TransformControls } from 'three/addons/controls/TransformControls.js';
     import { createParametricGeometry, modelLabel, PARAMETRIC_MODEL_KINDS } from './models/parametric-models.js?v=bbf9a35';
     import { createSurfaceLabState } from './folding/surface-lab.js';
-    import { createVertexFoldState } from './folding/vertex-fold-engine.js?v=surface2';
+    import { createVertexFoldState } from './folding/vertex-fold-engine.js?v=cokelat1';
 
     // Draw It data is the source of truth for the vector canvas, object manager,
     // project files, geometry analysis, and the existing 3D preview texture.
